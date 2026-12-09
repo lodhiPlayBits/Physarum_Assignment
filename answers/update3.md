@@ -143,4 +143,10 @@ Code for J1 (the three tests) and J2 (the secure rewrite) is in `solutions/j1/` 
 
 ## Reflection
 
+The design docs were wrong three times. `ORCHESTRATOR.md` describes a 10 tasks/hour rate limit and a system-wide concurrency check that don't exist in code. `SURFACE_AGNOSTIC_ORCHESTRATION.md` says Jira seeding is "not reachable", but `jira-webhook-processor.ts` calls it.
+In U1 I started from the docs and only caught the gaps because I searched the code afterwards.
+I'd now treat every doc statement as a claim to verify in code, the same standard J3 applies to an agent's "all tests pass". That would also change how I wrote U1: lead with what the code does, and note doc differences beside it.
+
 ## What I verified myself
+- **J1:** I confirmed in `orchestration-reconcile.ts` that a task can be `COMPLETED` with `build_passed === false`, so COMPLETED alone is the wrong release signal. I checked that dependents are released from a DynamoDB stream (`DynamoEventSource` in `constructs/orchestration-reconciler.ts`), not by polling, and that the scheduled sweep exists only as a backstop.
+- **J2:** _TODO (Gaurav): add what you checked yourself before sending._

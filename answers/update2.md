@@ -334,3 +334,7 @@ The deployed example is `src/agentic_platform/mcp_server/bedrock_kb_mcp_server/`
 ---
 
 ## What I verified myself
+- **E1:** I searched for `declarativeGraphSource` and confirmed only test files use it, so no API path feeds tasks with dependencies into the orchestration engine yet. I read `computeReconcilePlan` in `orchestration-reconcile.ts` and confirmed "finished" means COMPLETED with the build not failed, not merged. I also checked that `jira-webhook-processor.ts` calls `discoverOrchestration`, which contradicts the design doc saying Jira seeding isn't reachable.
+- **E5:** I confirmed there's no `.github/workflows` rule in either Cedar policy file, and that the approval preview is capped at 256 characters in `hooks.py`.
+- **P1:** _TODO (Gaurav): add what you checked yourself before sending._
+- **E6:** _TODO (Gaurav): add what you checked yourself before sending._
