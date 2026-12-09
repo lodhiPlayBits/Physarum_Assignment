@@ -1,0 +1,102 @@
+[
+  {
+    "name": "refund, keys in one order",
+    "action": {
+      "tenant_id": "t-a",
+      "subject": "conv-42",
+      "tool": "issue_refund",
+      "target": "order/ORD-1001",
+      "policy_version": "2026-12-01",
+      "args": {
+        "order_id": "ORD-1001",
+        "amount_minor": "5000",
+        "currency": "EUR"
+      }
+    },
+    "canonical": "{\"args\":{\"amount_minor\":\"5000\",\"currency\":\"EUR\",\"order_id\":\"ORD-1001\"},\"policy_version\":\"2026-12-01\",\"subject\":\"conv-42\",\"target\":\"order/ORD-1001\",\"tenant_id\":\"t-a\",\"tool\":\"issue_refund\"}",
+    "sha256": "be00223d2b4a38dd3f4f779ed0dd8fdd1c4c03d94daf7bf540f4d0194c226767"
+  },
+  {
+    "name": "refund, same action with keys in another order (must hash the same)",
+    "action": {
+      "args": {
+        "currency": "EUR",
+        "amount_minor": "5000",
+        "order_id": "ORD-1001"
+      },
+      "policy_version": "2026-12-01",
+      "target": "order/ORD-1001",
+      "tool": "issue_refund",
+      "subject": "conv-42",
+      "tenant_id": "t-a"
+    },
+    "canonical": "{\"args\":{\"amount_minor\":\"5000\",\"currency\":\"EUR\",\"order_id\":\"ORD-1001\"},\"policy_version\":\"2026-12-01\",\"subject\":\"conv-42\",\"target\":\"order/ORD-1001\",\"tenant_id\":\"t-a\",\"tool\":\"issue_refund\"}",
+    "sha256": "be00223d2b4a38dd3f4f779ed0dd8fdd1c4c03d94daf7bf540f4d0194c226767"
+  },
+  {
+    "name": "refund, 500 instead of 50 (must hash differently)",
+    "action": {
+      "tenant_id": "t-a",
+      "subject": "conv-42",
+      "tool": "issue_refund",
+      "target": "order/ORD-1001",
+      "policy_version": "2026-12-01",
+      "args": {
+        "order_id": "ORD-1001",
+        "amount_minor": "50000",
+        "currency": "EUR"
+      }
+    },
+    "canonical": "{\"args\":{\"amount_minor\":\"50000\",\"currency\":\"EUR\",\"order_id\":\"ORD-1001\"},\"policy_version\":\"2026-12-01\",\"subject\":\"conv-42\",\"target\":\"order/ORD-1001\",\"tenant_id\":\"t-a\",\"tool\":\"issue_refund\"}",
+    "sha256": "77644c4e7bedaba9f29da0f5c75e1f3dde07fed41a7fe2564ec8cdbc39142f90"
+  },
+  {
+    "name": "push of a CI workflow change, bound to the commit",
+    "action": {
+      "tenant_id": "t-a",
+      "subject": "task-7",
+      "tool": "git_push",
+      "target": "github.com/org/app",
+      "policy_version": "2026-12-01",
+      "args": {
+        "base_sha": "1111111",
+        "head_sha": "2222222",
+        "paths": [
+          ".github/workflows/ci.yml"
+        ],
+        "diff_sha256": "ab12",
+        "lines": 14,
+        "force": false
+      }
+    },
+    "canonical": "{\"args\":{\"base_sha\":\"1111111\",\"diff_sha256\":\"ab12\",\"force\":false,\"head_sha\":\"2222222\",\"lines\":14,\"paths\":[\".github/workflows/ci.yml\"]},\"policy_version\":\"2026-12-01\",\"subject\":\"task-7\",\"target\":\"github.com/org/app\",\"tenant_id\":\"t-a\",\"tool\":\"git_push\"}",
+    "sha256": "e57280ee7128d7aa126fe877b1916c7a89c8c41b52b1e2cb60b1e121cc86bfd3"
+  },
+  {
+    "name": "unicode, escapes and nesting",
+    "action": {
+      "tenant_id": "t-ü",
+      "subject": "s",
+      "tool": "t",
+      "target": "x",
+      "policy_version": "1",
+      "args": {
+        "note": "café \"quoted\"\n\ttab",
+        "emoji": "✓ 🚀",
+        "nested": {
+          "b": [
+            1,
+            2,
+            {
+              "z": null,
+              "a": true
+            }
+          ],
+          "a": ""
+        }
+      }
+    },
+    "canonical": "{\"args\":{\"emoji\":\"✓ 🚀\",\"nested\":{\"a\":\"\",\"b\":[1,2,{\"a\":true,\"z\":null}]},\"note\":\"café \\\"quoted\\\"\\n\\ttab\"},\"policy_version\":\"1\",\"subject\":\"s\",\"target\":\"x\",\"tenant_id\":\"t-ü\",\"tool\":\"t\"}",
+    "sha256": "04ce36571e6b7b73e795cf7b717122e4942638ee05e260294adf18ffa15a3b64"
+  }
+]

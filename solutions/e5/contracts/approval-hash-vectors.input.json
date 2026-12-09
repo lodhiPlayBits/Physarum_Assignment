@@ -1,0 +1,17 @@
+[
+  { "name": "refund, keys in one order",
+    "action": { "tenant_id": "t-a", "subject": "conv-42", "tool": "issue_refund", "target": "order/ORD-1001", "policy_version": "2026-12-01",
+                "args": { "order_id": "ORD-1001", "amount_minor": "5000", "currency": "EUR" } } },
+  { "name": "refund, same action with keys in another order (must hash the same)",
+    "action": { "args": { "currency": "EUR", "amount_minor": "5000", "order_id": "ORD-1001" }, "policy_version": "2026-12-01",
+                "target": "order/ORD-1001", "tool": "issue_refund", "subject": "conv-42", "tenant_id": "t-a" } },
+  { "name": "refund, 500 instead of 50 (must hash differently)",
+    "action": { "tenant_id": "t-a", "subject": "conv-42", "tool": "issue_refund", "target": "order/ORD-1001", "policy_version": "2026-12-01",
+                "args": { "order_id": "ORD-1001", "amount_minor": "50000", "currency": "EUR" } } },
+  { "name": "push of a CI workflow change, bound to the commit",
+    "action": { "tenant_id": "t-a", "subject": "task-7", "tool": "git_push", "target": "github.com/org/app", "policy_version": "2026-12-01",
+                "args": { "base_sha": "1111111", "head_sha": "2222222", "paths": [".github/workflows/ci.yml"], "diff_sha256": "ab12", "lines": 14, "force": false } } },
+  { "name": "unicode, escapes and nesting",
+    "action": { "tenant_id": "t-ü", "subject": "s", "tool": "t", "target": "x", "policy_version": "1",
+                "args": { "note": "café \"quoted\"\n\ttab", "emoji": "✓ 🚀", "nested": { "b": [1, 2, { "z": null, "a": true }], "a": "" } } } }
+]

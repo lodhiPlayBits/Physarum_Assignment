@@ -1,0 +1,687 @@
+
+❯ <ide_opened_file>The user opened the file /home/ubuntu/takehome/new/2026-12-0
+  9-031553-contextmd-take-this-context-file-and-understand.txt in the IDE. This
+  may or may not be related to the current task.</ide_opened_file>
+
+❯ @CONTEXT2.md  take this context file and read it dont touch anything just
+  understand it ok
+  ⎿  Read CONTEXT2.md (113 lines)
+
+● The file says to read CONTEXT.md first, so I'll read that too. I'm only
+  reading, not editing.
+
+  Read 1 file (ctrl+o to expand)
+
+● I read both files (CONTEXT2.md says to read CONTEXT.md first) and didn't
+  change anything. Here's where things stand:
+
+  The assignment: a Physarum take-home on two AWS sample repos, ABCA (a
+  background coding agent that opens PRs) and Agentic Platform (chat agents
+  behind gateways). It goes out as 3 email replies, one per update. Each reply
+  has the answers with file:line references, the unedited chat export, and a
+  "What I verified myself" note that you write, not me. The deadline is today, 9
+  Dec 2026, 6:00 PM IST.
+
+  Status:
+  - Update 1: done in update1.md. It still needs your "What I verified myself"
+    note before you send it.
+  - Update 2: done in update2.md, covering E1 (task dependencies), E5 (human
+    approval) and P1 (tenant isolation and budgets). It also needs your note.
+  - Update 3: not started.
+    - J1 is required: a critique of "scan all tasks every minute, start any
+      whose dependencies are COMPLETED". The main points are already listed: the
+      full scan doesn't scale, two scanners can start the same task, COMPLETED
+      is only the agent's own claim, failure and cycles aren't handled, and the
+      3 tests can reuse E1.
+    - Then pick J2 or J3, and write a reflection of at most 5 lines.
+
+  Rules:
+  - Prove every claim from the code, not the docs.
+  - Keep answers short.
+  - Never write the "What I verified myself" section.
+  - Explain in plain language when you ask.
+
+  One thing to know: CONTEXT.md's status table is out of date (it shows Update 2
+  as not started). CONTEXT2.md is the current one.
+
+  I'm ready when you are. Next would be J1, or deciding between J2 and J3.
+
+❯ 1. Take-home Update 3, J1. An AI proposed this for task dependencies: "Add a
+  depends_on list to each task. Run a scheduled function every minute that
+  scans all tasks and starts any whose dependencies are COMPLETED." Critique it
+  against how ABCA actually does it (orchestration-reconciler.ts,
+  orchestration-release.ts, orchestration-reconcile.ts). What's right, what's
+  risky (scale, two scans starting the same task, what COMPLETED means)? Give
+  file:line evidence.
+
+● First I'll check the cited lines in the code so every reference is verified.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Next I'm checking the sweep schedule, the cycle check, finalize, and
+  base-branch selection.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Now the finalize step and where the cycle check is called.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● One more check to pin the exact line numbers in the planner and the release
+  claim.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● J1: critique of "depends_on + scan every minute + start if COMPLETED"
+
+  Verdict: the data model is right, but the trigger, the start step and the
+  meaning of "done" are wrong. ABCA already ships a version that fixes all
+  three. All lines below are checked at commit 681770d5, with paths under
+  abca/cdk/src/.
+
+  What's right (keep)
+
+  - A depends_on list on each task. ABCA stores the same thing on each
+    orchestration row and reads it as c.depends_on
+    (orchestration-reconcile.ts:131
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L131)).
+  - Start only when every dependency is done. ABCA also waits for all of them,
+    not any one: depends_on.every(... === 'succeeded') (:131).
+  - A scheduled scan is a reasonable safety net. ABCA has one too, but every 10
+    minutes and as a backup only (Duration.minutes(10),
+    stranded-orchestration-reconciler.ts:107-109
+    (abca/cdk/src/constructs/stranded-orchestration-reconciler.ts#L107-L109)).
+
+  What's risky
+
+  1. Scale: the scan is the main trigger and it reads every task.
+  - The work grows with the size of the whole task table, every minute, even
+    when nothing changed. It also adds up to 60 seconds before a dependent task
+    starts.
+  - ABCA reacts to events instead. It subscribes to the TaskTable stream,
+    filtered down to terminal statuses (orchestration-reconciler.ts:152-161
+    (abca/cdk/src/constructs/orchestration-reconciler.ts#L152-L161)). So it does
+    work only when a task finishes, and only for that task's orchestration.
+  - Even ABCA's backup sweep is a full ScanCommand
+    (reconcile-stranded-orchestrations.ts:124-142
+    (abca/cdk/src/handlers/reconcile-stranded-orchestrations.ts#L124-L142)).
+    It's tolerable at 10 minutes, but it would be the first thing to fix at
+    scale.
+
+  2. Two scans can start the same task.
+  - A one-minute scan can overrun into the next run. Lambda retries the same
+    event. Any second path, such as a manual retry, can run at the same time.
+    Each one reads "deps COMPLETED, B not started" and creates B, so you get two
+    agents and two PRs.
+  - ABCA found exactly this bug in itself. The comment at
+    orchestration-release.ts:434-447
+    (abca/cdk/src/handlers/shared/orchestration-release.ts#L434-L447) describes
+    the stream reconciler and the sweep both creating the task, because the
+    idempotency check in createTaskCore is an eventually consistent GSI read.
+  - ABCA's fix is claim, then create:
+    - A conditional update moves the row from blocked|ready to releasing before
+      any task is created (ConditionExpression: 'child_status IN (:blocked,
+      :ready)', :451-462).
+    - The process that loses the race gets ConditionalCheckFailed and exits
+      without creating anything (:463-469).
+    - If the create fails with a temporary error, the claim is rolled back to
+      ready (:600).
+    - The claim is finalized as releasing → released only if the row is still
+      releasing (:625).
+  - The proposal has no step like this.
+
+  3. COMPLETED doesn't mean the work is good.
+  - It's the agent's own claim. The agent picks the outcome in
+    pipeline.py:1760-1785 (abca/agent/src/pipeline.py#L1760-L1785). Finalize
+    then accepts whatever terminal status the agent wrote ("If the agent already
+    wrote a terminal status, just finalize", orchestrator.ts:1163
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L1163)) and never checks
+    GitHub.
+  - It doesn't account for a failed build. A task can be COMPLETED with a PR
+    whose build failed. ABCA's success test is status === 'COMPLETED' &&
+    build_passed !== false (orchestration-reconcile.ts:84-86
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L84-L86)). The
+    proposal would stack B on broken code.
+  - ABCA's own check still has a hole. !== false lets undefined count as
+    success, and the agent writes None when the build is "inert"
+    (pipeline.py:1714 (abca/agent/src/pipeline.py#L1714)). So "no build ran"
+    counts the same as "build passed". Worth saying on the call.
+  - A better definition of done: COMPLETED, the build didn't fail, and the PR
+    exists at the recorded commit. That's what E1 proposes.
+
+  4. Failure, cancel and cycles aren't handled.
+  - Failure and cancel: if A fails or is cancelled, B stays waiting forever and
+    is scanned every minute. ABCA marks the failed task failed and then skips
+    every task that depends on it, directly or indirectly, using a search over
+    the reverse edges (orchestration-reconcile.ts:140-161
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L140-L161)). The
+    orchestration can then finish (:172).
+  - Cycles: with A depending on B and B on A, neither ever starts, and nothing
+    reports it. ABCA rejects the graph before it seeds anything (validateDag,
+    Kahn's algorithm, orchestration-dag.ts:82
+    (abca/cdk/src/handlers/shared/orchestration-dag.ts#L82), called at
+    orchestration-store.ts:758
+    (abca/cdk/src/handlers/shared/orchestration-store.ts#L758)).
+
+  5. "Start" leaves out which branch to start from.
+  - The proposal never says what B is based on.
+  - ABCA stacks B on its one predecessor's branch. For a diamond (several
+    predecessors), it branches from main and merges in each predecessor's branch
+    (orchestration-base-branch.ts:73-93
+    (abca/cdk/src/handlers/shared/orchestration-base-branch.ts#L73-L93)). That
+    needs the predecessor's branch name, which is saved when the claim is
+    finalized (orchestration-release.ts:616-631
+    (abca/cdk/src/handlers/shared/orchestration-release.ts#L616-L631)).
+
+  Keep vs change
+
+  ┌─────────┬────────────────┬──────────────────────────────────────────────┐
+  │         │      Keep      │                  Change to                   │
+  ├─────────┼────────────────┼──────────────────────────────────────────────┤
+  │ Data    │ depends_on per │ Same, plus reject cycles when the graph is   │
+  │         │  task          │ created                                      │
+  ├─────────┼────────────────┼──────────────────────────────────────────────┤
+  │ Trigger │ —              │ TaskTable stream on terminal status; slow    │
+  │         │                │ sweep only as a backup                       │
+  ├─────────┼────────────────┼──────────────────────────────────────────────┤
+  │ Start   │ —              │ Conditional claim (blocked→releasing) before │
+  │         │                │  creating the task                           │
+  ├─────────┼────────────────┼──────────────────────────────────────────────┤
+  │ Done    │ —              │ COMPLETED and build_passed === true (strict) │
+  │         │                │  and the PR exists at the commit             │
+  ├─────────┼────────────────┼──────────────────────────────────────────────┤
+  │ Failure │ —              │ Mark the dependents, direct and indirect,    │
+  │         │                │ skipped                                      │
+  └─────────┴────────────────┴──────────────────────────────────────────────┘
+
+  Three tests
+
+  1. Race: two releasers run at once for B. Exactly one task gets created and
+     the other returns already_released. This needs the DynamoDB emulator tier
+     (cdk/test/emulator/), because mocks don't enforce conditional writes.
+  2. Failed build: A ends COMPLETED with build_passed=false. B ends up skipped
+     and no task is created for it. A second case covers build_passed being
+     undefined, which only passes under the strict check.
+  3. Cycle and failure chain: an A↔B graph is rejected with cycle when the graph
+     is created. In A→B→C, when A fails, B and C are both skipped and the
+     orchestration completes.
+
+  This is only in our chat so far; I haven't written any files. Should I save it
+  as update3.md next to the other updates? The "What I verified myself" heading
+  would be left empty for you.
+
+❯ Write the three most important tests to demand before trusting that design,
+  and say what I'd keep vs change.
+
+● I'll check the existing emulator test tier first, so each test can point at
+  real infrastructure.
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Checking whether ABCA's own release test can actually catch the race:
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● J1: three tests to demand, and keep vs change
+
+  Each test targets one way the proposed design can go wrong. As proposed, the
+  design fails all three.
+
+  Test 1: two schedulers at once start B exactly once
+
+  - Given: A is COMPLETED, B depends on A, and B hasn't started.
+  - When: two scan runs (or the stream handler plus the sweep) try to start B
+    concurrently, for example with Promise.all and both holding the same stale
+    read.
+  - Then: exactly one task row exists for B, createTask is called once, and the
+    losing run returns without creating anything.
+  - Run it against a real DynamoDB (the emulator tier), not mocks.
+    - ABCA's own release test fakes the error itself: it builds a
+      ConditionalCheckFailedException by hand
+      (orchestration-release.test.ts:683-684
+      (abca/cdk/test/handlers/shared/orchestration-release.test.ts#L683-L684)).
+      That proves the losing path handles the error. It doesn't prove DynamoDB
+      actually rejects the second claim.
+    - The repo has a tier that would: cdk/test/emulator/, run through
+      jest.emulator.config.js (mise.toml:269-280 (abca/mise.toml#L269-L280)). It
+      has no orchestration-release test today.
+  - Why it matters: the failure is two agents and two PRs. ABCA had this exact
+    bug (orchestration-release.ts:434-447
+    (abca/cdk/src/handlers/shared/orchestration-release.ts#L434-L447)).
+
+  Test 2: a COMPLETED task with a failed or unknown build doesn't release B
+
+  - Given: A ends COMPLETED with build_passed=false, and in a second case with
+    build_passed absent.
+  - When: the scheduler runs.
+  - Then: B is not started. In the false case, B is marked skipped. A third
+    case, COMPLETED with no PR at the recorded commit, also doesn't release B.
+  - Why it matters:
+    - COMPLETED is the agent's own claim, and finalize accepts it without
+      checking GitHub (orchestrator.ts:1163
+      (abca/cdk/src/handlers/shared/orchestrator.ts#L1163)). Under the proposal,
+      B gets stacked on broken code.
+    - The absent case also catches ABCA's own hole. build_passed !== false
+      (orchestration-reconcile.ts:85
+      (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L85)) treats "no
+      build ran" (None if build_inert, pipeline.py:1714
+      (abca/agent/src/pipeline.py#L1714)) as a pass.
+
+  Test 3: failures and cycles end instead of waiting forever
+
+  - Case a (failure chain): in A→B→C, A ends FAILED (and in a second case
+    CANCELLED). Both B and C become skipped and the orchestration is marked
+    complete. Nothing stays waiting.
+  - Case b (cycle): a graph with A depending on B and B depending on A is
+    rejected when it's created, with reason cycle. No rows are written.
+  - Why it matters: under the proposal, B and C stay waiting forever and get
+    rescanned every minute, and a cycle never reports anything. ABCA handles
+    both cases: dependents are skipped through a search over the reverse edges
+    (orchestration-reconcile.ts:140-161
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L140-L161)), and
+    cycles are rejected by validateDag (orchestration-dag.ts:82
+    (abca/cdk/src/handlers/shared/orchestration-dag.ts#L82), called at
+    orchestration-store.ts:758
+    (abca/cdk/src/handlers/shared/orchestration-store.ts#L758)).
+
+  Keep vs change
+
+  Keep
+  - A depends_on list on each task.
+  - The rule that a task starts only when all of its dependencies succeed.
+  - A periodic sweep, but only as a backup for events that were missed.
+
+  Change
+
+  Proposed: Scan all tasks every minute as the trigger
+  Change to: React to the TaskTable stream, filtered to terminal statuses;
+    keep a slow sweep (ABCA's runs every 10 min) as a backup only
+  Evidence: orchestration-reconciler.ts:152-161
+    (abca/cdk/src/constructs/orchestration-reconciler.ts#L152-L161),
+    stranded-orchestration-reconciler.ts:107-109
+    (abca/cdk/src/constructs/stranded-orchestration-reconciler.ts#L107-L109)
+  ────────────────────────────────────────
+  Proposed: "Start" = check, then create
+  Change to: A conditional claim (blocked|ready → releasing) before the
+    create, with a rollback if the create fails
+  Evidence: orchestration-release.ts:451-469
+    (abca/cdk/src/handlers/shared/orchestration-release.ts#L451-L469), :600
+  ────────────────────────────────────────
+  Proposed: Done = COMPLETED
+  Change to: COMPLETED, build_passed === true (strict) and the PR exists at
+    the recorded commit
+  Evidence: orchestration-reconcile.ts:84-86
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L84-L86)
+  ────────────────────────────────────────
+  Proposed: No failure handling
+  Change to: Skip every dependent, direct or indirect
+  Evidence: orchestration-reconcile.ts:140-161
+    (abca/cdk/src/handlers/shared/orchestration-reconcile.ts#L140-L161)
+  ────────────────────────────────────────
+  Proposed: No cycle check
+  Change to: Validate the graph when it's created
+  Evidence: orchestration-dag.ts:82
+    (abca/cdk/src/handlers/shared/orchestration-dag.ts#L82)
+
+  I haven't written any files yet. Should I put this and the earlier critique
+  into update3.md, with the "What I verified myself" heading left empty for you?
+
+❯ J2. An AI wrote a tool that builds the API URL from a model-supplied value,
+  uses a shared admin key from a .env file in the repo, stores the user's token
+  in the task record, and logs request headers on failure. List every problem
+  with severity. Then show how ABCA and the agentic platform already handle
+  credentials and identity correctly or incorrectly (Secrets Manager use,
+  caller_identity.py, token forwarding) and how access and data scope should be
+  handled instead.
+
+● I'll look up the credential and identity code in both repos so the answer
+  cites real lines.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Next: the remaining memory controllers, how the auth context gets set, and
+  whether the store actually filters by user_id.
+
+  Searched for 1 pattern, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Line 66 passes the request headers into the token converter, which could make
+  identity spoofable. Checking that, and the fallback at line 111:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The M2M service_id is taken from a caller-supplied header. Reading the
+  converter and the token verifier in full:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Checking what happens when the converter returns None for an unknown client:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now token forwarding: who reads the stored bearer token, and what is sent
+  onward.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Checking whether either repo logs headers or tokens on failure:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● ABCA's logs mention tokens but not their values. Now its secret handling: the
+  GitHub token path, the Linear identity vault, and log redaction.
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● ABCA passes the secret's ARN and resolves the value at runtime, which is good.
+  But config.py:65 puts the token into os.environ. Checking whether the agent's
+  Bash tool can read it:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● runner.py:186-187 exports the GitHub token to the environment that Claude Code
+  and its Bash tool inherit. Next, what ABCA stores per user (Linear identity
+  vault) and what goes into the task record:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Last checks: line numbers for the vault prefix, the per-task STS session tags,
+  and the LiteLLM master-key wiring.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Checking whether any deployment config sets ENVIRONMENT=local, which turns off
+  auth:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The AgentCore README tells deployers to set ENVIRONMENT=local and paste the
+  LiteLLM key as a plain environment variable. Checking whether AgentCore puts
+  its own JWT check in front:
+
+  Searched for 3 patterns (ctrl+o to expand)
+
+● J2: the AI-written URL tool
+
+  Part A: every problem, with severity
+
+  #: 1
+  Problem: The URL is built from a model-supplied value
+  Severity: Critical
+  Why: Prompt injection controls the request. http://169.254.169.254/...,
+    @evil.com, ../admin/ or a different host lets it reach internal services
+    (SSRF), and the admin key gets sent to whatever host it names. If the
+    model also picks the resource ID, it can fetch another customer's record
+    (IDOR). The model decides access when the caller should.
+  ────────────────────────────────────────
+  #: 2
+  Problem: A shared admin key
+  Severity: Critical
+  Why: Every user acts as admin, so the service does whatever any user asks
+    with admin rights (a confused deputy). There's no least privilege, no
+    per-user limit, and nothing ties a call to the person who made it.
+    Combined with #1, anyone who can get text into the prompt is effectively
+    admin.
+  ────────────────────────────────────────
+  #: 3
+  Problem: The key is in a .env file in the repo
+  Severity: Critical
+  Why: It stays in git history forever, and anyone with repo access can read
+    it. An agent that clones the repo reads it too (ABCA clones repos into the
+    sandbox). It has to be rotated. Deleting the file doesn't fix it.
+  ────────────────────────────────────────
+  #: 4
+  Problem: The user's token is stored in the task record
+  Severity: High
+  Why: A bearer credential sits at rest. Anyone who can read tasks, the
+    DynamoDB stream's consumers, DLQs, backups and PITR all get a copy. It
+    also outlives the user's logout or revocation. ABCA's TaskTable stream
+    feeds several Lambdas (task-table.ts:131-142), so the token spreads
+    further.
+  ────────────────────────────────────────
+  #: 5
+  Problem: Request headers are logged on failure
+  Severity: High
+  Why: Authorization and the admin key end up in logs, which more people can
+    read and which are kept longer. An attacker can force the failure: with #1
+    they just point the URL at a host that returns 500.
+  ────────────────────────────────────────
+  #: 6
+  Problem: No redirect or egress control (follows from #1)
+  Severity: Medium
+  Why: Following a redirect can carry Authorization to another host. There's
+    no timeout and no host allowlist.
+  ────────────────────────────────────────
+  #: 7
+  Problem: The response isn't scoped
+  Severity: High
+  Why: Whatever the admin key can see goes into the model's context, and from
+    there into chat history or memory. That's a cross-tenant data leak.
+  ────────────────────────────────────────
+  #: 8
+  Problem: No audit identity
+  Severity: Medium
+  Why: Every call looks like "admin", so you can't answer who did what.
+
+  Part B: how the two repos handle this today
+
+  ABCA: done right
+
+  - The secret's ARN is passed around, not its value, and the value is fetched
+    at runtime. The blueprint carries github_token_secret_arn
+    (orchestrator.ts:427 (abca/cdk/src/handlers/shared/orchestrator.ts#L427)).
+    The Lambda calls GetSecretValue at use time (context-hydration.ts:371-385
+    (abca/cdk/src/handlers/shared/context-hydration.ts#L371-L385)), and so does
+    the agent (config.py:45-66 (abca/agent/src/config.py#L45-L66)).
+  - Per-user Linear OAuth tokens live in the AgentCore Identity vault, not in
+    task rows. The grant is limited to this surface's providers by name prefix
+    (linear-identity-vault.ts:51
+    (abca/cdk/src/constructs/linear-identity-vault.ts#L51)).
+  - Bedrock credentials are per task. STS AssumeRole with session tags
+    (bedrock_creds_helper.py:182-186
+    (abca/agent/src/bedrock_creds_helper.py#L182-L186)), and the tag values are
+    kept out of os.environ on purpose (runner.py:157-158
+    (abca/agent/src/runner.py#L157-L158)).
+  - Logs are redacted. Known secret env vars, authorization: bearer ... and
+    ?token= values are scrubbed (shell.py:131-161
+    (abca/agent/src/shell.py#L131-L161)). A failed OAuth exchange logs only the
+    error code, never the response (slack-oauth-callback.ts:88-90
+    (abca/cdk/src/handlers/slack-oauth-callback.ts#L88-L90)).
+
+  ABCA: done wrong
+
+  - The GitHub push token is in the environment of the process that runs
+    untrusted code. os.environ["GITHUB_TOKEN"] = ... and GH_TOKEN are set
+    (runner.py:186-187 (abca/agent/src/runner.py#L186-L187), and cached the same
+    way at config.py:65 (abca/agent/src/config.py#L65)). Claude Code and its
+    Bash tool inherit them. Repo code or an injected prompt can run echo
+    $GH_TOKEN. The DNS firewall is hard-coded to observation mode and port 443
+    is open to anywhere (stacks/agent.ts:572), so the token can be sent out. The
+    comment at runner.py:157 shows the authors know the pattern for tags; they
+    didn't apply it to the most powerful secret.
+  - The GitHub token belongs to the repo, not the user. The fallback is a
+    platform-wide token (orchestrator.ts:427). Repos have no owning team
+    (repo-config.ts:157-211), so any user can run against any onboarded repo and
+    get its token.
+  - Redaction is a denylist. It covers 5 env var names plus a few patterns
+    (shell.py:131-137). A new secret is leaked by default.
+
+  Agentic platform: done right
+
+  - caller_identity.py is the right pattern. user_id comes from the verified
+    auth context, never from the request body, and the call fails closed with a
+    403 (caller_identity.py:7-21 (agentic-platform/src/agentic_platform/service/
+    memory_gateway/api/caller_identity.py#L7-L21)). All four memory controllers
+    overwrite the body's user_id with it: create_memory_controller.py:12
+    (agentic-platform/src/agentic_platform/service/memory_gateway/api/create_mem
+    ory_controller.py#L12), get_memory_controller.py:12,
+    get_session_controller.py:12, upsert_session_controller.py:14.
+  - The user's token is forwarded per request and never stored. It lives in a
+    contextvar (request_context.py:8-25 (agentic-platform/src/agentic_platform/c
+    ore/context/request_context.py#L8-L25)) and goes out as Authorization to the
+    memory and retrieval gateways (memory_gateway_client.py:24-29
+    (agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_gat
+    eway_client.py#L24-L29), retrieval_gateway_client.py:17-19
+    (agentic-platform/src/agentic_platform/core/client/retrieval_gateway/retriev
+    al_gateway_client.py#L17-L19)). Each gateway verifies it again.
+  - JWT signatures are checked against the pool's JWKS, with RS256 pinned
+    (token_verifier.py:25-39 (agentic-platform/src/agentic_platform/core/middlew
+    are/auth/token_verifier.py#L25-L39)).
+
+  Agentic platform: done wrong
+
+  - The LLM gateway uses exactly the "shared admin key" pattern. The LiteLLM
+    client ignores the user's token and sends the static LITELLM_KEY
+    (litellm_gateway_client.py:18 (agentic-platform/src/agentic_platform/core/cl
+    ient/llm_gateway/litellm_gateway_client.py#L18), :31-41). The comment at :35
+    says "try to get auth token from context", but the code doesn't. That key
+    is the LiteLLM master key (agent-secret.tf:17-20
+    (agentic-platform/infrastructure/modules/litellm/agent-secret.tf#L17-L20)
+    uses the same value as litellm-secret.tf:30).
+  - The audience isn't checked: verify_aud: False (token_verifier.py:38 (agentic
+    -platform/src/agentic_platform/core/middleware/auth/token_verifier.py#L38)).
+    Every gateway accepts the same raw token, so one leaked token works on
+    every service. Nothing narrows its scope per hop.
+  - A service's identity comes from a header the caller controls. For M2M
+    tokens, service_id = headers.get('X-Service-ID') overrides the token's
+    client_id (token_auth_converter.py:32-34 (agentic-platform/src/agentic_platf
+    orm/core/middleware/auth/token_auth_converter.py#L32-L34)), and CORS allows
+    that header (configure_middleware.py:40). This is the same class of bug as
+    the URL tool: identity taken from input.
+  - One env var turns auth off. With ENVIRONMENT=local, every caller becomes
+    test-user-123 (auth_middleware.py:104-121 (agentic-platform/src/agentic_plat
+    form/core/middleware/auth/auth_middleware.py#L104-L121)). The AgentCore
+    deploy README tells people to set exactly that, and to paste the LiteLLM key
+    as a plain env var (agentcore-runtime/README.md:42-45 (agentic-platform/inf
+    rastructure/stacks/agentcore-runtime/README.md#L42-L45)). The runtime's JWT
+    authorizer is optional and off by default
+    (stacks/agentcore-runtime/variables.tf:48, default = null).
+  - Low: for an unknown client_id the converter returns None
+    (token_auth_converter.py:53), and the middleware then crashes on None.type
+    (auth_middleware.py:75). It still denies access, but as a 500 instead of
+    a 401.
+
+  Part C: how it should be done
+
+  1. Identity and scope come from the verified credential only, never from tool
+  arguments.
+  - Apply caller_identity.py everywhere: the tool reads user_id and tenant_id
+    from the request context.
+  - The model never supplies who the caller is or which tenant they belong to.
+
+  2. The server builds the URL; the model supplies only a typed ID.
+  - The base URL is fixed in config, with a fixed path template.
+  - The model's value is validated (for example ^inv_[A-Za-z0-9]{12}$) and
+    URL-encoded.
+  - Redirects are off, there's a timeout, and egress goes only to an allowlisted
+    host.
+  - An ownership check runs before the call: the resource must belong to the
+    caller's tenant. Otherwise return 404, so the response doesn't reveal that
+    the record exists.
+
+  3. Each call uses a scoped, short-lived credential instead of an admin key.
+  - Exchange the user's token for one limited to this API and this user, with a
+    short expiry (RFC 8693 token exchange). Or mint one from a vault, as ABCA
+    does for Linear.
+  - Any service secret goes in Secrets Manager. Only the ARN goes in config. The
+    tool's IAM role can read that one ARN and nothing else.
+  - Delete the .env file, rotate the key, scan the git history (gitleaks), and
+    add a pre-commit secret scan.
+
+  4. Don't persist user tokens.
+  - The task record stores a reference (user_id, tenant_id, vault provider
+    name), and the token is minted when it's needed.
+  - A long-running async task keeps its refresh grant in the vault, not in the
+    row.
+
+  5. Logs use an allowlist of fields.
+  - Log the status, host plus path template, request ID, user and tenant. Never
+    log headers or bodies.
+  - Redaction stays as a backstop, not the main control.
+
+  6. Each hop checks the token is for it.
+  - Turn on verify_aud with one audience per gateway, so a token for one service
+    is rejected by the others.
+  - Take service identity from the token's client_id, never from X-Service-ID.
+  - Keep the agent's secrets out of the environment that untrusted code
+    inherits. Use a credential helper that answers git's request instead.
+
+  7. Return only what the caller is allowed to see.
+  - Filter the response to the caller's tenant and the fields the model needs.
+  - Mark it as untrusted content before it reaches the model.
+
+  Tests to demand:
+  - SSRF: the model supplies http://169.254.169.254, ../admin or x@evil.com.
+    Each is rejected and no outbound request is made.
+  - Cross-tenant ID: another tenant's ID returns 404.
+  - Logs: a forced failure leaves no Authorization header and no key value in
+    the captured logs.
+  - Task record: the record contains no token field.
+
+  As before, this is only in our chat. Should I write the J1 sections and this
+  into update3.md, with the "What I verified myself" heading left empty for you?
+
+❯ Write update3.md: J1, J2, short and specific. Leave "Reflection" and "What I
+  verified myself" as headings only.
+
+● I'll match the format of the earlier updates. Checking update2.md's structure
+  first:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now writing the file in the same style:
+
+● Write(update3.md)
+  ⎿  Wrote 144 lines to update3.md
+      1 # Update 3: Judge AI work (J1, J2)
+      2
+      3 Code read:
+      4 - **ABCA:** `main` at `681770d5`.
+      5 - **Agentic platform:** pinned `d94cc2f`.
+      6
+      7 Paths are relative to each repo root. Every claim was checked in
+        the code at these commits.
+      8
+      9 ---
+     … +135 lines (ctrl+o to expand)
+
+● Spot-checking two line ranges I cited from offsets rather than direct reads:
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Loaded abca/CLAUDE.md
+  ⎿  Loaded abca/AGENTS.md
+  ⎿  Loaded agentic-platform/CLAUDE.md
+
+● Lines 616-617 are still the comment above the finalize write, so I'm checking
+  where the write itself starts:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The write itself is at lines 618-631, so I'm tightening the two citations:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Written for: the reviewers at Physarum reading your Update 3 reply.
+
+  I wrote update3.md in the same format as update2.md. "Reflection" and "What I
+  verified myself" are headings with nothing under them. I checked every line
+  number I cited against the code. Two were off, and I corrected them.
+
+  - J1:
+    - What's right, and what's risky: scale, two scans starting the same task,
+      what COMPLETED really means, failure and cycles, and which branch to start
+      from.
+    - The three tests to demand, and a keep-vs-change table.
+  - J2:
+    - A table of 8 problems with severity.
+    - What each repo does right and wrong with credentials and identity.
+    - How access and data scope should work, plus 4 tests.
+
+  On the call, expect questions about these three new findings:
+  1. ABCA puts the GitHub push token into the environment of the process that
+     runs untrusted code (agent/src/runner.py:186-187).
+  2. On the agentic platform, a header the caller controls (X-Service-ID) sets a
+     service's identity (token_auth_converter.py:32-34).
+  3. The platform's AgentCore deploy README tells deployers to set
+     ENVIRONMENT=local, which turns auth off.
+
+  Still yours to do: the reflection (at most 5 lines), "What I verified myself",
+  the chat export, and sending it before 6:00 PM IST.

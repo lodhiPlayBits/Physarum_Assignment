@@ -1,0 +1,2404 @@
+
+❯ @CONTEXT.md take this context file and understand what worked have done till
+  now dont touch anything just read and understand
+  ⎿  Read CONTEXT.md (119 lines)
+
+  Listed 1 directory (ctrl+o to expand)
+
+● I've read CONTEXT.md and update1.md. I didn't change anything.
+
+  Where things stand
+
+  The assignment: a Physarum final-round take-home on two AWS sample repos. The
+  deadline is today, Wed 9 Dec 2026, 6:00 PM IST. You send 3 replies in one
+  email thread. Each reply has the answers with real file:line references, the
+  unedited AI chat export, and a "What I verified myself" note that you write.
+
+  ┌────────────────────────────┬────────────────────────────────────────────┐
+  │           Update           │                   Status                   │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │                            │ Answers are written in update1.md. The     │
+  │ 1: Understand (U1, U2, U3) │ "What I verified myself" section at the    │
+  │                            │ bottom is still empty, and it's yours to   │
+  │                            │ write. Not sent yet.                       │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ 2: Extend (E1 required,    │ Not started. Earlier suggestions were E5   │
+  │ plus one of E2–E6 and one  │ or E4, and D1. You haven't picked yet.     │
+  │ of P1/P2/D1/D2)            │                                            │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ 3: Judge AI work (J1       │                                            │
+  │ required, J2 or J3, a      │ Not started. J2 was suggested.             │
+  │ reflection of at most 5    │                                            │
+  │ lines)                     │                                            │
+  └────────────────────────────┴────────────────────────────────────────────┘
+
+  Code read so far:
+  - ABCA at 681770d5. It wasn't pinned, so that's the commit to cite.
+  - agentic-platform at d94cc2f, which must stay on that commit.
+
+  Nothing is installed or deployed, and nothing needs to be.
+
+  Findings from Update 1
+
+  ABCA (the coding agent):
+  - How a task flows: the CLI sends POST /tasks. create-task-core.ts runs its
+    checks from cheapest to most expensive, writes the task as SUBMITTED, and
+    starts a durable orchestrator Lambda. The orchestrator runs these steps:
+    - admission: 10 tasks per user, extra tasks are queued
+    - pre-flight checks
+    - hydrate the context
+    - start the session
+    - poll DynamoDB every 30s
+    - finalize
+  - Who decides the result: the agent (pipeline.py) decides whether the task
+    succeeded and writes the final status. The orchestrator accepts that status
+    without checking GitHub.
+  - Where the docs are wrong:
+    - There's no system-wide concurrency cap and no 10-per-hour rate limit.
+    - The stuck-task reconciler only fails tasks; it never resumes them.
+    - The AgentCore idle timeout is 8h, not 15 min.
+    - There's no dead-letter queue.
+    - Finalize never checks GitHub.
+  - Risks the docs don't mention:
+    - The budget can be overspent, because spend is added only when a task
+      finishes and checked only at submit.
+    - A task with no budget set has no dollar cap.
+    - The DNS firewall is hard-coded to observation mode, and port 443 is open
+      to anywhere.
+    - ECS tasks have no heartbeat check.
+    - A failed orchestrator start is swallowed, and the user still gets a 201.
+
+  Agentic Platform (the chat agent):
+  - One shared agent: all users on a pod share one Strands agent, so they share
+    one conversation history. That leaks between users. It's also lost on
+    restart, and two requests at once on a pod fail with ConcurrencyException.
+  - Memory: no agent calls the memory gateway. The agents that did were deleted
+    in 75ba436 and ad3a286.
+  - What reaches the model: no system prompt, and no user or session ID.
+  - The key problem: the agent's LiteLLM key is the master key. The user's
+    identity is never forwarded to the gateway, and no budgets are set.
+
+  U3 (running both together):
+  - Share: identity, the LLM gateway with a key per workload, budgets,
+    guardrails, tracing, the memory service, read-only tools.
+  - Keep separate: sandboxes, the orchestrator, GitHub credentials and Cedar
+    policy, memory namespaces.
+  - Top risks:
+    - The trust boundary collapses: untrusted repos could reach a shared master
+      key.
+    - One noisy workload can starve the other, and the gateway becomes a single
+      point of failure.
+
+  Rules you set
+
+  - Prove every claim from the code with grep and file:line, not from the docs.
+  - Keep answers short and specific.
+  - Explain things in plain language, since you have to defend every answer on
+    the call.
+  - Never write "What I verified myself" for you.
+
+  Next steps
+
+  1. You write the verification note, /export the chat, and send Update 1.
+  2. Update 2: start E1 (task B depends on task A) from ABCA's existing
+     multi-task code:
+     - orchestration-reconciler.ts
+     - the Orchestration table
+     - orchestration_base_branch / merge_branches at orchestrator.ts:849-853
+     - PR base retargeting in post_hooks.py:609-625
+  3. Update 3: J1 builds on E1 and on the finding that a COMPLETED status is
+     never checked against GitHub.
+
+  There's also a large pasted file (2026-12-08-181432-pastedcontent-id50ea.txt,
+  about 150 KB) in the folder. I didn't open it; it's probably the assignment
+  text or an earlier chat.
+
+  Ready to start E1 when you are.
+
+❯ Take-home Update 2, E1: task B must wait for task A and start from A's
+  branch. In abca/, find how Linear and Jira sub-issues are released in order
+  today. Show the files and file:line, how the dependency is stored, what
+  triggers the next task, and what branch the next task starts from.
+
+  Searched for 2 patterns, ran 6 shell commands (ctrl+o to expand)
+  ⎿  Loaded ../../CLAUDE.md
+  ⎿  Loaded ../../AGENTS.md
+
+● Still mapping the release path. I have the storage and gating logic, and now
+  I'm confirming the trigger and the branch handoff.
+
+  Searched for 1 pattern, ran 8 shell commands (ctrl+o to expand)
+
+● Linear and Jira sub-issues are already released in dependency order. Each
+  sub-issue gets a row in DynamoDB holding its depends_on list. When a child
+  task finishes, a stream-triggered Lambda releases the dependents whose
+  predecessors have all succeeded. A dependent with one predecessor starts from
+  that predecessor's branch, not from main.
+
+  All line numbers are at 681770d5. Paths are under cdk/src/ unless they start
+  with agent/.
+
+  1. Where the dependency comes from and how it's stored
+
+  Coming in: a labelled parent issue fires the webhook.
+
+  Step: Linear webhook: discover the graph, then release the roots
+  Where: handlers/linear-webhook-processor.ts:1191, :1260
+  ────────────────────────────────────────
+  Step: Jira webhook: same flow
+  Where: handlers/jira-webhook-processor.ts:580, :615
+  ────────────────────────────────────────
+  Step: Linear "blocks" relations become depends_on. Edges to issues outside
+    the parent are dropped
+  Where: handlers/shared/linear-subissue-fetch.ts:47, :256-285
+  ────────────────────────────────────────
+  Step: Jira "is blocked by" / "blocks" links become depends_on. A link to an
+    issue outside the parent is an error
+  Where: handlers/shared/jira-subissue-fetch.ts:184-219
+  ────────────────────────────────────────
+  Step: The pipeline is fetch, then validate, then seed
+  Where: handlers/shared/orchestration-discovery.ts:104-169
+  ────────────────────────────────────────
+  Step: Cycles, edges to missing issues and duplicate IDs are rejected before
+    anything is written
+  Where: handlers/shared/orchestration-dag.ts:82, :161-171
+
+  Storage: the OrchestrationTable
+  - It's created in stacks/agent.ts:345. Partition key orchestration_id, sort
+    key sub_issue_id (constructs/orchestration-table.ts).
+  - There's one row per sub-issue
+    (handlers/shared/orchestration-store.ts:67-142). The fields that matter
+    here:
+    - depends_on: string[]: the predecessor sub-issue IDs.
+    - child_status: one of ready, blocked, releasing, released, succeeded,
+      failed, skipped (:54-64).
+    - child_task_id and child_branch_name: written when the child's task is
+      released.
+  - Two indexes:
+    - ChildTaskIndex: finds the row from a task ID.
+    - ChildBranchIndex: finds the row from a branch name.
+  - There's also a meta row holding release_context: the user, channel and
+    credentials needed to release later children without the webhook (:176-243).
+  - orchestration_id is sha256(parent ref), so replaying the webhook re-seeds
+    the same ID and writes nothing new (:319-322, :505-515).
+  - At seed time a row with no dependencies starts as ready, otherwise as
+    blocked (:526).
+
+  The dependency is stored on the orchestration row, not on the task. The task
+  only carries channel_metadata.orchestration_id
+  (handlers/orchestration-reconciler.ts:275-277).
+
+  2. What triggers the next task
+
+  The main trigger is the TaskTable stream.
+  - The OrchestrationReconciler Lambda reads the TaskTable's DynamoDB stream.
+    The stream is filtered to terminal statuses only
+    (constructs/orchestration-reconciler.ts:152-161). It has a DLQ, splits
+    failing batches, and reports per-record failures.
+  - parseTerminalTaskRecord skips tasks that have no orchestration_id
+    (handlers/orchestration-reconciler.ts:257-281).
+  - reconcileTerminalChild (:653-686) then:
+    a. finds the row through ChildTaskIndex
+    b. loads every row of the orchestration
+    c. calls computeReconcilePlan
+
+  How the plan decides (handlers/shared/orchestration-reconcile.ts:104-183):
+  - What counts as "A done": status === 'COMPLETED' && build_passed !== false
+    (:84-86).
+  - On success: a blocked child is released only when all of its depends_on have
+    succeeded (:131-141). A child with two predecessors waits for both.
+  - On failure, cancel or timeout: every dependent that hasn't started, direct
+    or indirect, is set to skipped. It's a breadth-first walk over the reverse
+    edges (:142-166).
+
+  Releasing: releaseReadyChildren (handlers/orchestration-reconciler.ts:917)
+  runs releaseChild for each child
+  (handlers/shared/orchestration-release.ts:358):
+  1. It throttles to the user's free concurrency slots, cap minus active (:85,
+     :707-711). Children that don't fit stay ready.
+  2. It claims the row atomically: blocked|ready → releasing with the condition
+     child_status IN (:blocked, :ready) (:445-460). This is what stops two
+     releasers from starting the same child.
+  3. It calls createTaskCore(...) (:520), which runs the normal submit checks
+     (budget, guardrail and the rest).
+  4. It writes releasing → released together with child_task_id and
+     child_branch_name (:606-625).
+  5. If step 3 throws, it puts the row back to ready (:805-817). A create that
+     fails for good (guardrail block, validation, budget, repo not onboarded)
+     marks the row failed (:838-856).
+
+  The backstop is a sweep every 10 minutes: StrandedOrchestrationReconciler
+  (constructs/stranded-orchestration-reconciler.ts:108-109). It:
+  - scans all meta rows (handlers/reconcile-stranded-orchestrations.ts:124-142)
+  - puts rows stuck in releasing back to ready (:180-209)
+  - reads task status directly when a stream event was lost, using the same
+    success rule (:107-108, :225)
+  - releases roots that were held back by the concurrency throttle
+
+  3. Which branch the next task starts from
+
+  1. The choice is made in selectBaseBranch
+     (handlers/shared/orchestration-base-branch.ts:73-93), from the
+     predecessors' saved child_branch_name
+     (handlers/shared/orchestration-release.ts:700-728):
+
+  | Predecessors          | Base branch              | Branches merged in
+   |
+  |-----------------------|--------------------------|--------------------------
+  --|
+  | 0 (root)              | main                     | none
+   |
+  | 1 (a chain)           | the predecessor's branch | none
+   |
+  | 2 or more (a diamond) | main                     | every predecessor's
+  branch |
+
+  2. It travels in the child task's channel_metadata as
+     orchestration_base_branch and orchestration_merge_branches
+     (handlers/shared/orchestration-release.ts:404-406).
+  3. The orchestrator copies it into the agent's request as base_branch and
+     merge_branches (handlers/shared/orchestrator.ts:849-853).
+  4. The agent checks out the branch. It runs git checkout -b <branch>
+     origin/<base_branch>, then merges each branch in merge_branches
+     (agent/src/repo.py:813-861).
+     - If the base branch no longer exists on origin (A's pull request was
+       merged and the branch deleted), the agent branches from the default
+       branch and points the PR there (:846-856).
+  5. The PR base is enforced. The child's PR is meant to target A's branch.
+     After the agent opens it, _reconcile_pr_base runs gh pr edit --base to fix
+     it if the agent chose a different base (agent/src/post_hooks.py:609-630;
+     the expected base is set at repo.py:1061-1072).
+
+  B doesn't wait for A's pull request to be merged. It starts as soon as A's
+  task is COMPLETED, stacked on A's unmerged branch. The comment at
+  orchestration-base-branch.ts:30-31 says so.
+
+  Points for E1
+
+  - It already covers most of E1. It's limited to Linear and Jira sub-issues of
+    one parent. There's no plain depends_on on POST /tasks that would let task B
+    name task A directly. That's the gap E1 has to fill.
+  - "A done" is the agent's own claim. It means COMPLETED with no failed build,
+    and both come from the agent's terminal write. Nothing checks that A's
+    branch or PR actually exists on GitHub. This is the Update 1 finding that
+    finalize never checks GitHub, and it feeds J1.
+  - Cycles are rejected at seed time, before any row is written.
+  - No double start comes from the conditional releasing claim.
+  - A failed A skips every dependent, so nothing stays blocked forever.
+  - The scheduled sweep scans the whole table every 10 minutes. That's the same
+    scaling concern J1 raises, though here it's only the backstop; the stream is
+    the main trigger.
+  - One code comment is out of date. constructs/orchestration-table.ts says the
+    table is "not yet instantiated in any stack", but it is
+    (stacks/agent.ts:345, :1795, :1867). That's another small mismatch you could
+    list.
+
+  I only read code; nothing was changed. I haven't written this into an
+  update2.md yet. If you want, I'll draft E1 from these findings.
+
+❯ Design general task dependencies for ABCA based on that. Compare storing
+  dependencies in the task record, in a separate table, or in the ticket, with
+  tradeoffs for DynamoDB specifically. What should "A is finished" mean (PR
+  opened, checks green, merged), and how does each change what B starts from? I
+  lean towards: B starts from A's branch once A's PR is open and green, and
+  it's rebased if A changes. Challenge that.
+
+● I'll check a few facts that bear on your proposal: whether ABCA receives CI
+  check events from GitHub, and how its existing "restack" works when A changes.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● I'd store dependencies in a separate table, generalising the existing
+  OrchestrationTable. B should start from A's branch at a recorded commit once
+  A's PR verifiably exists and has passed checks. I'd challenge two parts of
+  your lean: B should be marked stale and caught up by merging, not rebased
+  automatically, and the hard problem is what happens when A is merged.
+
+  The design follows, then the challenge. Paths are relative to abca/ at
+  681770d5.
+
+  1. Where to store the dependency
+
+  Option A: on the task record (depends_on: [taskA] on B's row)
+
+  - For: one item to read, no new table, and it shows up in GET /tasks/{id}.
+  - Against, specific to DynamoDB:
+    - Finding who waits on A is hard. When A finishes you need "which tasks wait
+      on A?". A GSI can't index the elements of a list, so you'd need a scan or
+      a second set of reverse-edge items. Once you add those, you've built a
+      separate table inside the task table.
+    - A bigger stream load. The task table carries heartbeats and progress
+      writes. Gating fields would share its stream and its hot partitions. The
+      current reconciler already filters that stream down to terminal statuses
+      for this reason (cdk/src/constructs/orchestration-reconciler.ts:145-161).
+    - Changing many items at once needs TransactWriteItems, which is capped at
+      100 items.
+    - It mixes two concerns. The task row describes one run; a dependency
+      describes a relationship between runs.
+
+  Option B: a separate table (recommended)
+
+  ABCA already has this table and its logic. Generalise it rather than building
+  a second system.
+
+  - Storing one task's dependencies:
+    - B's row holds its predecessors as a string set, pending_deps = {A}.
+    - A reverse-edge item, PK=task#A, SK=dependent#B, so finding "who waits on
+      A" is one Query.
+  - Releasing B when A finishes: run DELETE pending_deps :A. This is idempotent:
+    deleting from a set twice does nothing, whereas a counter decremented twice
+    would be wrong. That matters because stream events are retried. DynamoDB
+    removes an empty set, so the claim is a conditional update:
+    attribute_not_exists(pending_deps) AND child_status IN (blocked, ready).
+    That's the same claim as today
+    (cdk/src/handlers/shared/orchestration-release.ts:445-460).
+  - What gets reused unchanged:
+    - the stream trigger, the release claim, failure skipping, the 10-minute
+      sweep
+    - base-branch selection (selectBaseBranch)
+    - the ChildTaskIndex and ChildBranchIndex indexes
+  - The API seam already exists. declarativeGraphSource is defined at
+    cdk/src/handlers/shared/orchestration-graph-source.ts:121, but nothing in
+    cdk/src calls it yet. POST /tasks with a depends_on field would feed it.
+  - Against:
+    - It's a second source of truth next to the task table, so the two can
+      drift. The sweep exists to fix that.
+    - The sweep scans the whole table
+      (cdk/src/handlers/reconcile-stranded-orchestrations.ts:124-142). A GSI
+      keyed on the non-terminal status would fix that, and J1 asks exactly this
+      scaling question.
+
+  Option C: in the ticket (Linear or Jira as the source of truth)
+
+  - For: humans already draw "blocks" links there, and that's how ABCA gets its
+    graph today.
+  - Against:
+    - The graph can't be read consistently or transactionally.
+    - The tracker's API rate limits apply.
+    - Edits made mid-flight change the graph under running tasks.
+    - It doesn't work for CLI or API tasks, which have no ticket.
+    - The release path would need the tracker's credentials at the moment A
+      finishes.
+  - What ABCA does today: it reads the ticket once, takes a snapshot at seed
+    time, and freezes it (cdk/src/handlers/shared/orchestration-store.ts:474;
+    extend logic at :730). The ticket is an input adapter, not the store. Keep
+    it that way.
+
+  Rules that keep it safe
+
+  - No cycles by construction: a task may only depend on tasks that already
+    exist, and dependencies can't be changed after creation. A cycle would need
+    A to depend on B, which didn't exist yet when A was created. Rejecting a
+    task that depends on itself is enough. The ticket path keeps validateDag
+    (cdk/src/handlers/shared/orchestration-dag.ts:82).
+  - Same owner or team and same repository as A; otherwise return 403. Without
+    this check, a user could start tasks from someone else's branch.
+  - A already finished when B is submitted:
+    - A succeeded: B is ready immediately.
+    - A failed: reject B at submit with a 409. Don't create a task that's
+      skipped from birth.
+
+  2. What "A is finished" should mean
+
+  Definition: Task COMPLETED (today)
+  B starts from: A's branch
+  How fast: Fastest
+  What ABCA can observe today: Only the agent's own claim. build_passed is the
+    sandbox's verify_build, nothing checks GitHub
+    (cdk/src/handlers/shared/orchestration-reconcile.ts:84-86)
+  ────────────────────────────────────────
+  Definition: PR opened
+  B starts from: A's branch
+  How fast: About the same
+  What ABCA can observe today: pr_url is written by the agent. It can be
+    checked with one GitHub read, but nobody does that today
+  ────────────────────────────────────────
+  Definition: Checks green
+  B starts from: A's branch at the green commit
+  How fast: Minutes later
+  What ABCA can observe today: Not observable. The GitHub webhook drops every
+    event except deployment_status and check_run
+    (cdk/src/handlers/github-webhook.ts:94), and it uses check_run only for
+    Amplify previews (:112). The hourly PR sweep reads open/merged/closed, not
+    checks (cdk/src/handlers/shared/pr-outcome.ts:55, :96)
+  ────────────────────────────────────────
+  Definition: Merged
+  B starts from: main with A included
+  How fast: Hours to days, depending on human review
+  What ABCA can observe today: Only from the hourly sweep
+    (cdk/src/constructs/pr-outcome-sweep.ts:120), which is too slow to trigger
+    releases
+
+  How each one changes what B starts from:
+  - The first three: stacking.
+    - B starts from A's branch.
+    - B's PR targets A's branch. The post-hook enforces this
+      (agent/src/post_hooks.py:609).
+    - B's PR can't be merged before A's.
+    - B inherits everything that later happens to A.
+  - Merged:
+    - B starts from main.
+    - B's PR shows only B's changes, and there's nothing to restack.
+    - The cost is latency, and B sits in the queue the whole time.
+    - If A's PR is closed without merging, B is skipped.
+
+  3. Challenging your lean: "start once A's PR is open and green, rebase B if A
+  changes"
+
+  What's right about it. Stacking beats waiting for merge on throughput. A green
+  commit is a better trigger than the agent's own COMPLETED. It fixes the
+  "COMPLETED isn't really verified" finding.
+
+  Where it breaks:
+
+  1. "Green" isn't defined, and ABCA can't see it today.
+     - It needs a new GitHub subscription (check_suite, or pull_request plus a
+       status read) and a rule for which checks count. Use branch protection's
+       required checks.
+     - A repo with no CI would never turn green, so B would stay blocked
+       forever. You need an explicit rule, for example "no required checks means
+       fall back to build_passed".
+     - Flaky checks hold up the whole chain.
+  2. Green is exactly when A is most likely to change.
+     - Review starts once CI passes, and review comments change A.
+     - So restacking isn't an edge case; it's the normal path.
+     - Each change re-runs B, then C, down the chain: it costs agent runs and
+       time.
+     - The budget is checked only at submit (Update 1 finding), so cascading
+       restacks can overspend unnoticed.
+  3. Rebasing is the wrong tool inside the sandbox.
+     - A rebase rewrites B's history, so it needs a force push.
+     - Cedar puts any force push behind human approval
+       (agent/policies/soft_deny.cedar:27-44, rule force_push_any).
+     - A rebase also throws away review comments and the green status on B's PR.
+     - ABCA merges A into B instead (_merge_predecessor_branch,
+       agent/src/repo.py:1105). On a conflict it aborts the merge and hands the
+       conflict to the agent. Keep merging for catching up.
+  4. "If A changes" only fires for changes ABCA itself makes.
+     - Today's restack runs only when an ABCA iteration or restack task on A
+       completes (cascadeRestack,
+       cdk/src/handlers/orchestration-reconciler.ts:1181-1192, called at :1834).
+     - A human pushing a fix to A's branch, or committing a review suggestion,
+       is invisible. Push and pull_request events are dropped at
+       cdk/src/handlers/github-webhook.ts:94.
+     - ChildBranchIndex exists for that lookup by branch, but the event that
+       would use it never arrives. This is another doc-vs-code gap.
+  5. Merging A is the real hazard, and the proposal says nothing about it.
+     - With a squash merge (common), A's commits aren't in main under their
+       original IDs.
+     - B's branch still contains A's original commits. When B is retargeted to
+       main, its PR shows A's changes again or conflicts with them.
+     - The fix is a deterministic git rebase --onto main <A's head commit>. The
+       platform runs it with --force-with-lease, not the agent. It's the one
+       place a rebase is justified.
+  6. A changes while B is running.
+     - B finishes on an old base and nobody notices.
+     - Save base_sha when B starts, and compare it with A's head when B
+       finishes.
+  7. A goes red later, or its PR is closed.
+     - B has already been built on a base that was rejected.
+     - You need an orphaned or stale status, and B's PR must not be mergeable
+       before A's. Add a "blocked by #A" check on B's PR.
+
+  4. What I'd propose instead
+
+  Release:
+  - B is released when A is "verified done":
+    - a PR exists on GitHub
+    - its head commit equals the commit A's task recorded
+    - its required checks are green, or build_passed when the repo has no
+      required checks
+  - B starts from A's branch pinned to that commit, and saves base_sha.
+
+  API: POST /tasks { depends_on: [taskId], start_on: "verified" | "merged" }.
+  - merged is the safe option for repos with no CI or for risky changes.
+
+  When A changes (needs a new push / pull_request.synchronize webhook, looked up
+  through ChildBranchIndex):
+  - Mark B stale and post a comment on B's PR.
+  - Catch B up by merging, automatically only while B's PR has no review yet.
+  - Cap restacks at N per task and count them against the budget.
+  - Otherwise wait for a human to ask.
+
+  When A is merged:
+  - The platform rebases B onto main, dropping A's commits, with
+    --force-with-lease.
+  - It retargets B's PR to main.
+
+  When A's PR is closed without merging: B becomes orphaned. Its PR stays open
+  but blocked, with a comment.
+
+  What B starts from under each option:
+
+  ┌──────────┬─────────────┬────────────────┬──────────────────┬──────────┐
+  │ start_on │  B starts   │  On A changes  │   On A merged    │  On A    │
+  │          │    from     │                │                  │  closed  │
+  ├──────────┼─────────────┼────────────────┼──────────────────┼──────────┤
+  │          │ A's branch  │ stale, merge   │ platform rebase  │          │
+  │ verified │ @ green     │ catch-up       │ onto main,       │ orphaned │
+  │          │ commit      │ (capped)       │ retarget         │          │
+  ├──────────┼─────────────┼────────────────┼──────────────────┼──────────┤
+  │ merged   │ main        │ —              │ release B        │ skip B   │
+  └──────────┴─────────────┴────────────────┴──────────────────┴──────────┘
+
+  Tests that answer the E1 questions:
+  1. No double start: two stream deliveries of A's terminal event start B
+     exactly once (the conditional claim).
+  2. A diamond waits for both predecessors: C with predecessors A and B isn't
+     released when only A is green.
+  3. A failure skips dependents: A fails, so B and C are skipped, and a new B
+     submitted on a failed A gets 409.
+  4. A squash merge of A: B is rebased so its PR diff contains only B's commits.
+  5. A changes mid-run: A's head moves while B runs, and B ends stale, not
+     succeeded.
+
+  Nothing was changed. If you're happy with this direction, I can write it into
+  update2.md as the E1 answer: where it plugs in, data and API changes, tests,
+  what can go wrong.
+
+❯ For that design: what happens if A fails, is cancelled, or is abandoned? How
+  do we detect cycles at submit time? How do we guarantee B is started exactly
+  once even if two events fire at the same time? Use ABCA's existing
+  conditional writes and VALID_TRANSITIONS. Show the data shape changes (new
+  fields, new statuses like BLOCKED), the API changes, where in the code each
+  change goes (file paths), and 4–5 tests.
+
+● I'll check VALID_TRANSITIONS, the task statuses and the conditional transition
+  helper first, so the design fits the real code.
+
+  Searched for 1 pattern, ran 5 shell commands (ctrl+o to expand)
+
+● I've confirmed the status machine and indexes. One last check: how many
+  consumers the TaskTable stream already has, since that decides where the
+  release handler can live.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● This design adds a new BLOCKED task status:
+  - B is created as BLOCKED and leaves it through one conditional write on B's
+    own task row.
+  - A's failure, cancel or abandonment cascades through the TaskTable stream
+    ABCA already has.
+  - Cycles can't happen as long as dependencies can only point at tasks that
+    already exist and can never be edited.
+
+  I checked the code first. Paths are under abca/cdk/src/ unless marked
+  otherwise.
+
+  Code facts the design relies on (681770d5)
+  - The status machine: TaskStatus, PRE_ACTIVE_STATUSES and VALID_TRANSITIONS
+    are in constructs/task-status.ts:48-169. Terminal statuses have no outgoing
+    transitions.
+  - The conditional write: transitionTask checks the move against
+    VALID_TRANSITIONS, then writes with the condition #status = :fromStatus
+    (handlers/shared/orchestrator.ts:221-276).
+  - Cancel is a transaction conditioned on NOT #status IN (<the 4 terminal
+    statuses>) (handlers/shared/cancel-task-core.ts:105). It works on any
+    non-terminal status, including a new one.
+  - The orchestrator is only started for SUBMITTED tasks
+    (handlers/shared/create-task-core.ts:878). A task created as BLOCKED
+    therefore starts nothing, with no code change at that line.
+  - The TaskTable stream has one consumer out of its two slots: the "combined
+    terminal-task reconciler" (constructs/task-table.ts:131-142). Releasing
+    dependents should be added to that consumer, not given a new Lambda that
+    would take the last slot.
+  - StatusIndex exists (partition key status, sort key created_at;
+    constructs/task-table.ts:156-158). A sweep can query status = BLOCKED
+    without scanning the table.
+
+  ---
+
+  1. Data shape
+
+  New status BLOCKED
+
+  In constructs/task-status.ts:
+
+  TaskStatus.BLOCKED = 'BLOCKED'
+
+  // B waits on a dependency: no compute, no concurrency slot.
+  PRE_ACTIVE_STATUSES = [PENDING_UPLOADS, QUEUED, BLOCKED]   // NOT in
+  ACTIVE_STATUSES
+
+  VALID_TRANSITIONS:
+    [BLOCKED]:         [SUBMITTED,   // all deps succeeded (release)
+                        FAILED,      // a dep failed / timed out / abandoned
+                        CANCELLED],  // a dep was cancelled, or the user
+  cancelled B
+    [PENDING_UPLOADS]: [SUBMITTED, BLOCKED, FAILED, CANCELLED],   // + BLOCKED:
+  B with attachments
+
+  BLOCKED must not be in ACTIVE_STATUSES. The code already explains why for
+  QUEUED (constructs/task-status.ts:83-90): a waiting task that holds a slot can
+  deadlock the user's queue.
+
+  VALID_TRANSITIONS is typed Record<TaskStatusType, …>. Adding a member to
+  TaskStatus makes the compiler flag every lookup table keyed on status that
+  doesn't handle BLOCKED yet. The CLI and web copies of the types must be
+  updated too, or mise run check:types-sync fails.
+
+  New fields on the task record
+
+  In TaskRecord, handlers/shared/types.ts:159:
+
+  depends_on?: string[];            // immutable after create; task_ids, max 5
+  pending_deps?: Set<string>;       // DynamoDB String Set; shrinks as deps
+  succeed;
+                                    // attribute disappears when empty
+  dependency_depth?: number;        // 1 + max(depth of deps); cap 10
+  dependency_base?: {               // stamped at release
+    task_id: string; branch: string; sha: string;
+  };
+  blocked_reason?: 'DEPENDENCY_FAILED' | 'DEPENDENCY_CANCELLED'
+                 | 'DEPENDENCY_ABANDONED' | 'DEPENDENCY_TIMEOUT';
+
+  New TaskDependencyTable
+
+  This table holds the reverse edges, so "who waits on A" is one Query.
+
+  PK = "task#<A>"   SK = "dependent#<B>"
+  attrs: user_id, repo, created_at, ttl   (ttl = 90 days, matches
+  TASK_RETENTION_DAYS)
+
+  Why the gate fields live on B's task row and the reverse edges live in their
+  own table:
+  - The question "what does B wait on" and the flip BLOCKED → SUBMITTED both
+    touch the same item. That makes "exactly once" a single-item conditional
+    write.
+  - The question "who waits on A" needs a lookup by A. A GSI can't index the
+    elements of a list, so those edges need their own table.
+
+  ---
+
+  2. API
+
+  POST /tasks (CreateTaskRequest, handlers/shared/types.ts:872)
+
+  { "repo": "o/r", "task_description": "...", "depends_on": ["01J..A"] }
+
+  ┌────────────────────────────────────┬────────────────────────────────────┐
+  │               Result               │                When                │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 201 {status: "BLOCKED",            │ A is still running                 │
+  │ waiting_on: ["01J..A"]}            │                                    │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 201 {status: "SUBMITTED",          │ A already succeeded                │
+  │ dependency_base: {...}}            │                                    │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 400 INVALID_DEPENDENCY             │ Empty or duplicate IDs, more than  │
+  │                                    │ 5 dependencies, or depth over 10   │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 404 DEPENDENCY_NOT_FOUND           │ A doesn't exist, or its record     │
+  │                                    │ expired                            │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 403                                │ A belongs to a different user or   │
+  │                                    │ team                               │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 422 DEPENDENCY_REPO_MISMATCH       │ A targets a different repository   │
+  ├────────────────────────────────────┼────────────────────────────────────┤
+  │ 409 DEPENDENCY_FAILED              │ A already ended FAILED, CANCELLED  │
+  │                                    │ or TIMED_OUT                       │
+  └────────────────────────────────────┴────────────────────────────────────┘
+
+  - The new error codes go in handlers/shared/response.ts, next to
+    TASK_ALREADY_TERMINAL at :32.
+  - Nothing in the API can change depends_on after creation. That rule is what
+    rules out cycles (section 4).
+
+  GET /tasks/{id} also returns depends_on, pending_deps, dependency_base and
+  blocked_reason.
+
+  CLI:
+  - bgagent submit --depends-on <id> (repeatable), in
+    cli/src/commands/submit.ts.
+  - bgagent status shows BLOCKED (waiting on 01J..A).
+
+  ---
+
+  3. What happens if A fails, is cancelled, or is abandoned
+
+  The rule: B ends with a terminal status that names the cause. That terminal
+  write appears on the TaskTable stream like any other, so B's own dependents
+  are handled the same way. No graph walk is needed.
+
+  A ends as: COMPLETED, build_passed !== false, PR exists
+  B goes to: A is removed from pending_deps; B is released when the set is
+    empty
+  blocked_reason: —
+  Why: Same success rule as handlers/shared/orchestration-reconcile.ts:84-86,
+    plus a check that the PR exists
+  ────────────────────────────────────────
+  A ends as: COMPLETED with a failed build, FAILED, or TIMED_OUT
+  B goes to: BLOCKED → FAILED
+  blocked_reason: DEPENDENCY_FAILED
+  Why: B would build on broken code
+  ────────────────────────────────────────
+  A ends as: CANCELLED
+  B goes to: BLOCKED → CANCELLED
+  blocked_reason: DEPENDENCY_CANCELLED
+  Why: Cancelling was the user's choice, not a fault. It keeps failure metrics
+    and alarms clean
+  ────────────────────────────────────────
+  A ends as: Abandoned: stuck without finishing
+  B goes to: Whatever A ends as
+  blocked_reason: DEPENDENCY_ABANDONED
+  Why: The existing stranded-task reconciler already fails A: 20 min in
+    SUBMITTED/HYDRATING, 2h in AWAITING_APPROVAL, 24h in QUEUED
+    (handlers/reconcile-stranded-tasks.ts:43-60,
+    handlers/reconcile-admission-queue.ts:81). A's FAILED then cascades to B
+  ────────────────────────────────────────
+  A ends as: Abandoned: A's terminal event was lost
+  B goes to: Sweep (below)
+  blocked_reason: —
+  Why: The stream has retries and a DLQ. A record that lands in the DLQ would
+    otherwise leave B BLOCKED forever
+  ────────────────────────────────────────
+  A ends as: B blocked too long (default 7 days)
+  B goes to: BLOCKED → FAILED
+  blocked_reason: DEPENDENCY_TIMEOUT
+  Why: Puts an upper limit on how long a task can wait
+
+  There's no automatic retry or re-pointing. If the user re-runs A as A′, they
+  submit a new B that depends on A′. Allowing B's depends_on to be edited would
+  bring cycles back (section 4). The Linear/Jira orchestration path keeps its
+  own retry flow.
+
+  The sweep is an EventBridge rule every 10 minutes:
+  1. Query StatusIndex for status = BLOCKED. This is a query, not a scan.
+  2. BatchGet each task's pending_deps.
+  3. For each one, apply the same release-or-fail function the stream path uses.
+
+  The function is idempotent, so the sweep and the stream can both fire safely.
+
+  ---
+
+  4. Cycle detection at submit time
+
+  Cycles are impossible by construction, so there's no graph search:
+  1. task_id is a ULID generated by the server inside createTaskCore, so a
+     client can't make B depend on itself.
+  2. Every ID in depends_on must belong to a task that already exists (one
+     BatchGet).
+  3. depends_on can never change after creation.
+
+  So every edge points from a newer task to an older one, and a cycle would need
+  an edge pointing forward in time. Validation is therefore:
+  - every ID exists
+  - same owner or team
+  - same repository
+  - no duplicates
+  - at most 5 dependencies
+  - dependency_depth = 1 + the maximum depth of the dependencies, at most 10
+
+  If you later add an "add dependency" endpoint, you'd need a depth-first search
+  from A through depends_on, rejecting the edit if it reaches B. Two such edits
+  running concurrently (A→B and B→A) can each pass their own search and still
+  form a cycle. Preventing that needs a lock or a transaction over the graph.
+  Keeping dependencies immutable is the cheaper guarantee.
+
+  The race that does matter is at submit time. A can finish after B's validation
+  has read A as RUNNING but before B's edge is written. A's stream event then
+  finds no dependents, and B waits forever.
+
+  Fix: replace the single Put at handlers/shared/create-task-core.ts:828-832
+  with one TransactWriteItems:
+
+  Put     TaskTable       B  {status: BLOCKED, pending_deps: {A}}   cond:
+  attribute_not_exists(task_id)
+  Put     DependencyTable task#A / dependent#B                       cond:
+  attribute_not_exists(PK)
+  ConditionCheck TaskTable A                                         cond: NOT
+  #status IN (COMPLETED, FAILED, CANCELLED, TIMED_OUT)
+
+  - If the ConditionCheck fails, A finished in the meantime. Re-read A: create B
+    as SUBMITTED if A succeeded, or return 409 if it didn't.
+  - If the transaction commits, A is still running, so its terminal event is
+    guaranteed to find the edge.
+  - A transaction can span two tables in the same region.
+
+  ---
+
+  5. Exactly-once start under concurrent events
+
+  There are two dangerous cases:
+  - the same terminal event for A is delivered twice (stream retry, or the sweep
+    and the stream at once)
+  - B depends on A and C, and both finish at the same moment
+
+  Each event for predecessor X that succeeded does two steps.
+
+  Step 1: remove X from B's pending set. This is idempotent:
+  UpdateItem TaskTable B
+    UpdateExpression:    DELETE pending_deps :x
+    ConditionExpression: #status = :blocked
+    ReturnValues:        ALL_NEW
+  - DynamoDB applies writes to one item one at a time, and ALL_NEW shows the
+    state after this write.
+  - When A and C finish together, only the second removal sees an empty set.
+  - Removing the same element twice does nothing. A counter in its place would
+    be decremented twice.
+
+  Step 2: only if ALL_NEW has no pending_deps, claim B:
+  transitionTask(B, BLOCKED, SUBMITTED, { dependency_base })
+  // condition: #status = :fromStatus   (orchestrator.ts:265)
+  // extend with: AND attribute_not_exists(pending_deps)
+  - Exactly one caller wins this conditional write. Every other caller gets
+    ConditionalCheckFailedException, which is treated as a no-op, not an error.
+  - Only the winner starts the orchestrator. It uses the same async invoke as
+    create-task-core.ts:877-896, moved into a shared helper.
+  - This is the pattern ABCA already uses for orchestration children: claim the
+    row, then create the task
+    (handlers/shared/orchestration-release.ts:445-460).
+
+  Failing B on a failed predecessor uses the same guard: transitionTask(B,
+  BLOCKED, FAILED|CANCELLED). A release and a fail racing each other can't both
+  win, because both require status = BLOCKED.
+
+  A crash between the claim and the start: B is SUBMITTED with no orchestrator
+  running. The existing stranded-task reconciler fails it after 20 minutes.
+  That's a visible failure, not a double start. I chose "at most once, failures
+  visible" deliberately over "at least once".
+
+  Budget re-check at release: the budget is checked only at submit (Update 1
+  finding). B may be released days later, so re-check the budget before step 2,
+  and fail B with BUDGET_EXCEEDED if it's used up.
+
+  ---
+
+  6. Where each change goes
+
+  Change: BLOCKED, PRE_ACTIVE_STATUSES, VALID_TRANSITIONS
+  File: constructs/task-status.ts:48, :94, :126
+  ────────────────────────────────────────
+  Change: TaskRecord and CreateTaskRequest fields
+  File: handlers/shared/types.ts:159, :872. Copies: cli/src/types.ts,
+    web/src/core/api/types.ts
+  ────────────────────────────────────────
+  Change: Error codes
+  File: handlers/shared/response.ts:32
+  ────────────────────────────────────────
+  Change: Validate deps; start as BLOCKED; transaction instead of Put
+  File: handlers/shared/create-task-core.ts: after idempotency :400-456 so
+    replays still work, before the budget check :462; start status :769; write
+    :828
+  ────────────────────────────────────────
+  Change: New: validateDependencies, applyDependencyOutcome (steps 1–2 and the
+    fail path), and a pure planDependencyOutcome for unit tests
+  File: handlers/shared/task-dependencies.ts
+  ────────────────────────────────────────
+  Change: Call it for every terminal record. Reuses the existing stream
+    consumer, so no new stream slot
+  File: handlers/orchestration-reconciler.ts handler :1813
+  ────────────────────────────────────────
+  Change: New table construct, wired into the stack
+  File: constructs/task-dependency-table.ts; stacks/agent.ts next to :345
+  ────────────────────────────────────────
+  Change: Sweep for BLOCKED tasks: release, fail, or time out
+  File: handlers/reconcile-blocked-tasks.ts +
+    constructs/blocked-task-reconciler.ts, modelled on
+    constructs/stranded-orchestration-reconciler.ts:108
+  ────────────────────────────────────────
+  Change: Branch from A, reusing the agent contract unchanged
+  File: Write orchestration_base_branch into B's channel_metadata. It's
+    already read at handlers/shared/orchestrator.ts:849-853 and used at
+    agent/src/repo.py:813-861
+  ────────────────────────────────────────
+  Change: Attachments with dependencies
+  File: handlers/confirm-uploads.ts: go to BLOCKED instead of SUBMITTED when
+    pending_deps isn't empty
+  ────────────────────────────────────────
+  Change: Cancel
+  File: handlers/shared/cancel-task-core.ts: no change to the condition. It
+    already skips stopping compute when there's no session (:180-181). Check
+    that it doesn't release a slot for BLOCKED: the same bug exists today for
+    SUBMITTED (reconcile-stranded-tasks.ts:292-317)
+  ────────────────────────────────────────
+  Change: CLI
+  File: cli/src/commands/submit.ts (--depends-on), plus status display
+
+  ABCA's AGENTS.md says to ask before adding a new construct. The new table and
+  the sweep both count. Say that in the write-up: it shows you read the repo's
+  rules.
+
+  ---
+
+  7. Tests
+
+  1. Duplicate event starts B once. Deliver A's COMPLETED record to
+     applyDependencyOutcome twice, concurrently (Promise.all). Expect B
+     SUBMITTED, the orchestrator invoked exactly once, and the second call
+     ending on a conditional-check failure without throwing.
+  2. Two predecessors finishing at once. B depends on A and C, and both terminal
+     events arrive together. Expect B released exactly once, only after both
+     are removed from pending_deps. With only A done, B stays BLOCKED.
+  3. Failure cascades and cancel stays distinct. Chain A → B → C. A FAILED gives
+     B FAILED/DEPENDENCY_FAILED, and B's own stream record then gives C the
+     same. Separately, A CANCELLED gives B CANCELLED/DEPENDENCY_CANCELLED. A
+     late success event for A after B has failed changes nothing.
+  4. Race at submit. A moves to COMPLETED between B's validation and its
+     transaction, so the ConditionCheck fails. Expect B created as SUBMITTED
+     with dependency_base set, not stuck BLOCKED. Run it again with A FAILED:
+     expect 409 and no task row for B.
+  5. Submit validation and the status table. Expect rejections for an unknown ID
+     (404), another user's task (403), another repository (422), duplicate IDs
+     (400), and depth 11 (400). Also assert VALID_TRANSITIONS[BLOCKED] is
+     exactly [SUBMITTED, FAILED, CANCELLED], BLOCKED is in PRE_ACTIVE_STATUSES
+     and not in ACTIVE_STATUSES, and transitionTask(B, BLOCKED, RUNNING) throws.
+
+  Tests 1 and 2 need real conditional-write behaviour; mocks would just return
+  whatever you tell them to. Run them against ABCA's emulator tier
+  (cdk/test/emulator/, mise run test:integration). That also answers the J3
+  point about a test suite that is entirely mocked.
+
+  I haven't changed or written anything. When you're happy with it, I can put
+  this into update2.md as the E1 answer.
+
+❯ E5: a human must approve before a risky action (a refund API call, or a
+  coding agent editing a CI workflow file). In abca/, trace the existing
+  soft-deny flow: soft_deny.cedar, the PreToolUse hook, the AWAITING_APPROVAL
+  status. How does the agent pause, where is the pending action stored, how is
+  it approved, how does it resume, and what happens on timeout? file:line for
+  each.
+
+  Ran 10 shell commands (ctrl+o to expand)
+
+● Agent side done. Now reading the approve/deny Lambdas and the timeout
+  backstops.
+
+  Searched for 1 pattern, ran 8 shell commands (ctrl+o to expand)
+
+● ABCA's agent pauses inside the Claude Code PreToolUse hook. It writes a
+  PENDING approval row and moves the task to AWAITING_APPROVAL in one
+  transaction, then polls that row. When the decision lands it moves the task
+  back to RUNNING and either lets the tool call run or denies it. Paths are
+  relative to abca/ at 681770d5.
+
+  Overview
+
+  Claude Code wants to run a tool
+    → PreToolUse hook (agent/src/hooks.py:551)
+    → Cedar: hard_deny → soft_deny  (agent/src/policy.py:1101)
+         soft match = REQUIRE_APPROVAL
+    → _handle_require_approval (hooks.py:708)
+         TransactWrite: approval row PENDING + task RUNNING→AWAITING_APPROVAL
+         poll the row (the hook blocks, so the tool call is held)
+    ← user: bgagent approve / deny  → POST /tasks/{id}/approve|deny (Lambda)
+         TransactWrite: row PENDING→APPROVED|DENIED, guarded on task state
+    → hook sees the decision → TransactWrite AWAITING_APPROVAL→RUNNING
+    → allow (tool runs) | deny (agent told why, task continues)
+
+  1. What triggers an approval
+
+  Piece: A catch-all permit makes "no rule matched" mean allow, so only a
+    forbid hit counts
+  Where: agent/policies/soft_deny.cedar:6-7
+  ────────────────────────────────────────
+  Piece: Required annotations on every soft rule: @tier("soft"), @rule_id,
+    @approval_timeout_s (at least 30), @severity
+  Where: soft_deny.cedar:16-21
+  ────────────────────────────────────────
+  Piece: Rules: force_push_any (300s), force_push_main (600s),
+    push_to_protected_branch, write_env_files (*.env, 600s), write_credentials
+  Where: soft_deny.cedar:38-103
+  ────────────────────────────────────────
+  Piece: A repo's config (its blueprint) may turn soft rules off, but never
+    hard rules
+  Where: soft_deny.cedar:23-25
+  ────────────────────────────────────────
+  Piece: Evaluation order: hard deny, then soft deny. A soft match returns
+    REQUIRE_APPROVAL; overlapping rules use the smallest timeout and the
+    highest severity
+  Where: agent/src/policy.py:18-19, :1101; merge noted at
+    soft_deny.cedar:60-61
+  ────────────────────────────────────────
+  Piece: How tools map to Cedar actions: every tool is evaluated as
+    invoke_tool on resource Agent::Tool::"<name>"; Write/Edit also as
+    write_file with file_path; Bash as execute_bash with command
+  Where: policy.py:1313-1335
+  ────────────────────────────────────────
+  Piece: What Cedar sees beyond that: only task_type, repo, read_only. It
+    never sees the tool's arguments, apart from the file path and the command
+  Where: policy.py:1116-1119
+  ────────────────────────────────────────
+  Piece: The hook calls Cedar, then branches on allow, deny or approve
+  Where: agent/src/hooks.py:641, :652-707
+
+  2. How the agent pauses
+
+  _handle_require_approval (hooks.py:708-1103) runs these steps:
+
+  1. Per-task gate cap: at most 50 approval requests per task by default, after
+     which the call is denied (:733-744). The default comes from
+     contracts/constants.json (approval_gate_cap).
+  2. Per-minute rate limit: denied when exceeded (:746-757).
+  3. Effective timeout: the smallest of the rule's timeout, the task default and
+     the remaining session lifetime minus a 120s margin, but never below 30s
+     (:759-795, :1269-1324). The limits are 30–3600s, default 300s
+     (contracts/constants.json → approval_timeout_s).
+  4. Not enough lifetime left: the call is denied (:797-803).
+  5. Build the approval row (:805-826).
+  6. Write it atomically with transact_write_approval_request (:845-875). If the
+     write fails, the call is denied: it fails closed.
+  7. Emit the approval_requested event that the CLI and web console show
+     (:877-889).
+  8. Poll the row with _poll_for_decision (:911, :1177-1268), using strongly
+     consistent reads. It polls fast at first, then slower, and stops at the
+     deadline.
+
+  The pause is the hook blocking. Claude Code waits on the hook's return value,
+  so the tool call never runs while the row is PENDING. On MicroVM, the VM may
+  be suspended while it waits (agent/src/microvm_lifecycle.py:162).
+
+  3. Where the pending action is stored
+
+  In TaskApprovalsTable: partition key task_id, sort key request_id, with TTL
+  (cdk/src/constructs/task-approvals-table.ts:97-108). Row fields
+  (hooks.py:807-825):
+
+  task_id, request_id (ULID), tool_name, tool_input_preview (≤256 chars),
+  tool_input_sha256, reason, severity, matching_rule_ids, status: "PENDING",
+  created_at, timeout_s, deadline_epoch, ttl = deadline + 120s, user_id, repo
+
+  The atomic write is agent/src/task_state.py:648-727, one TransactWriteItems:
+  - Put the approval row with attribute_not_exists(request_id) (:690)
+  - Update TaskTable: SET status = AWAITING_APPROVAL,
+    awaiting_approval_request_id = :rid, conditioned on #s = :running (:698-707)
+
+  Status rules: AWAITING_APPROVAL is in ACTIVE_STATUSES, so the paused task
+  keeps its concurrency slot. VALID_TRANSITIONS gives RUNNING →
+  AWAITING_APPROVAL, and from AWAITING_APPROVAL to RUNNING, CANCELLED or FAILED
+  (cdk/src/constructs/task-status.ts:101-107, :153-157).
+
+  Only the preview is stored, not the full tool input. The sandbox still holds
+  the actual call, and only it runs.
+
+  4. How it's approved
+
+  CLI and API: bgagent pending, bgagent approve, bgagent deny
+  (cli/src/commands/pending.ts, approve.ts, deny.ts). These call GET /pending
+  and POST /approve|/deny (cdk/src/constructs/task-api.ts:117-118).
+
+  approve-task.ts:
+  1. Takes the Cognito sub as the caller (:78).
+  2. Validates the scope (:101-121,
+     cdk/src/handlers/shared/approval-scope.ts:26-54). Allowed scopes:
+     - this_call, all_session, tool_type_session, tool_group_session
+     - prefixes tool_type:, tool_group:, bash_pattern:, write_path:, rule:
+  3. Applies a per-user, per-minute rate limit (:130-160).
+  4. Writes the decision in one transaction (:169-212):
+     - Approval row: PENDING → APPROVED, conditioned on
+       attribute_exists(request_id) AND #status = :pending AND user_id = :caller
+       AND deadline_epoch > :epoch (:175-178)
+     - TaskTable: a no-op update conditioned on #status = :awaiting AND
+       awaiting_approval_request_id = :rid (:197-208). It's there only for the
+       guard.
+  5. Returns 404 when the row is missing or owned by someone else, so nobody can
+     probe which requests exist; 409 when already decided (:265-276).
+  6. Writes an audit record and, on MicroVM, wakes the VM, both best-effort
+     after the commit (:218;
+     cdk/src/handlers/shared/microvm/approval-wake.ts:75).
+
+  deny-task.ts follows the same pattern: SET status = DENIED, deny_reason
+  (:166-186).
+
+  5. How it resumes
+
+  1. The poll sees the decision: APPROVED, DENIED or CANCELLED
+     (hooks.py:1238-1258).
+  2. Status back to RUNNING with transact_resume_from_approval
+     (hooks.py:960-981; task_state.py:729-789). The condition is #s = :awaiting
+     AND awaiting_approval_request_id = :rid, and the write removes
+     awaiting_approval_request_id. If the task was cancelled while waiting, the
+     condition fails and the call is denied.
+  3. What the hook returns:
+     - APPROVED: _allow_response, and the tool call runs (:985-1004). Any scope
+       wider than this_call adds entries to the engine's allowlist (:987-989,
+       _allowlist_scopes :1104-1124), so later calls that match skip the gate
+       for the rest of the session.
+     - DENIED: _deny_response(reason) (:1006-1042). The decision is cached per
+       input hash and per rule, so retries are denied quickly. A denial message
+       is also queued for the agent's next turn (queue_denial_injection,
+       agent/src/policy.py:984). The task keeps running; the agent is told to
+       find another way.
+
+  6. What happens on timeout
+
+  Layer: The agent's poll reaches the deadline
+  What happens: Returns TIMED_OUT. Five consecutive read failures also count
+    as a timeout
+  Where: hooks.py:1203-1204, :1225-1229, :1266-1268
+  ────────────────────────────────────────
+  Layer: The agent records the timeout
+  What happens: Best-effort conditional write PENDING → TIMED_OUT. If that
+    fails because the user approved at the last second, it re-reads the row
+    and honours the late decision
+  Where: hooks.py:924-958, :1125; task_state.py:791-826 (condition #s =
+    :pending)
+  ────────────────────────────────────────
+  Layer: After a timeout
+  What happens: Same as a deny: the call is refused and the task resumes
+    RUNNING. Only the input hash is cached, not the rule, because the user may
+    simply have been away
+  Where: hooks.py:1006-1031
+  ────────────────────────────────────────
+  Layer: Approving too late
+  What happens: Fails the deadline_epoch > :epoch condition
+  Where: approve-task.ts:178
+  ────────────────────────────────────────
+  Layer: The container dies while waiting
+  What happens: No heartbeat check: the orchestrator only checks liveness
+    while RUNNING. The stranded reconciler fails the task after 2h in
+    AWAITING_APPROVAL
+  Where: cdk/src/handlers/shared/orchestrator.ts:997-998;
+    cdk/src/handlers/reconcile-stranded-tasks.ts:68-78, :100-102, :166-169
+  ────────────────────────────────────────
+  Layer: The orchestrator's poll window ends while waiting
+  What happens: AWAITING_APPROVAL → FAILED, while a task still RUNNING there
+    gets TIMED_OUT
+  Where: orchestrator.ts:1228-1252
+  ────────────────────────────────────────
+  Layer: The row itself
+  What happens: Deleted by TTL 120s after the deadline
+  Where: hooks.py:825
+
+  Gaps that matter for E5
+
+  1. No rule covers CI workflow files. There's nothing for .github/workflows/*.
+     Even with a write_file rule, Bash writes bypass it: cat >
+     .github/workflows/x.yml, sed -i, git apply, cp. Bash is matched only on its
+     command string (policy.py:1333-1335). A path rule alone is not enough.
+     You'd also need a deterministic check of the changed files before the push
+     in ensure_pr, something like git diff --name-only base...HEAD --
+     .github/workflows.
+  2. A refund can only be gated by tool name. An MCP tool such as
+     mcp__billing__refund can be gated, since every tool is evaluated as
+     invoke_tool (policy.py:1313-1316). But the arguments, like the amount or
+     the customer, are never sent to Cedar (policy.py:1116-1119). "Approve
+     refunds over $100" is therefore impossible without adding the tool's input
+     to the Cedar context.
+  3. The user approves their own task. The approval condition is user_id =
+     :caller (approve-task.ts:177), the task's submitter. There's no separate
+     approver role. That's fine for a force push, but wrong for money: the
+     person who asked for the refund approves it.
+  4. The approver sees at most 256 characters (hooks.py:70, :134). The full
+     input is hashed (tool_input_sha256), but the hash isn't shown or checked at
+     approve time. A long refund payload or a big workflow diff gets approved
+     half-unseen.
+  5. Wide scopes widen the risk. all_session or tool_type_session turns one
+     approval into a blanket pass for the rest of the session
+     (hooks.py:987-989). For refunds, only this_call should be allowed.
+  6. A paused task holds a concurrency slot for up to an hour per gate, because
+     AWAITING_APPROVAL is in ACTIVE_STATUSES.
+
+  Nothing was changed. Next, I can design E5 on top of this: a workflow-file
+  rule plus a pre-push diff check, an approver role, and adding tool arguments
+  to the Cedar context for the refund case.
+
+❯ Extend that into a general approval pattern that works for both a coding task
+  and a chat agent conversation (agentic-platform). How do we pause and
+  resume, maybe on a different server? What state is stored and where? What
+  happens if nobody approves? How is the approval bound to the exact change
+  reviewed (e.g. a hash of the diff or the tool-call arguments), so it can't be
+  reused for a different action? Data shapes, file paths, tests, what can go
+  wrong.
+
+● I'll check the agentic-platform side first: how the chat agent runs tools, and
+  whether the pinned Strands version can interrupt a tool call.
+
+  Listed 1 directory, ran 7 shell commands (ctrl+o to expand)
+
+● I'd build one approval contract with two ways to pause:
+  - ABCA holds: the paused tool call stays in the sandbox's memory, which
+    already works.
+  - Chat parks: the conversation is saved, the HTTP request ends, and any pod
+    resumes it.
+
+  Both bind the approval to a hash of the exact action. "Consume" is a
+  single-use conditional write, and the system that executes the action
+  re-checks it.
+
+  The hold half is ABCA's existing flow. The park half is new, but Strands
+  1.23.0 already does most of it. I read the version in uv.lock; paths below
+  starting strands/ are in that package.
+
+  0. Facts from code that shape the design
+
+  Fact: A Strands hook on BeforeToolCallEvent can call event.interrupt(name,
+    reason). That stops the agent loop with stop reason "interrupt" and
+    returns the interrupts in the result
+  Where: strands/hooks/events.py:111; strands/types/interrupt.py:82-108;
+    strands/event_loop/event_loop.py:504
+  ────────────────────────────────────────
+  Fact: The interrupt ID is derived from the toolUseId and the name, so it's
+    stable across a restart
+  Where: strands/hooks/events.py:147
+  ────────────────────────────────────────
+  Fact: Pending interrupts are saved by the session manager and restored on
+    load. A different pod can resume
+  Where: strands/types/session.py:136, :176-177; S3 and repository session
+    managers live in strands/session/
+  ────────────────────────────────────────
+  Fact: You resume by calling the agent with [{"interruptResponse":
+    {interruptId, response}}]. While an interrupt is pending, any other prompt
+    raises TypeError
+  Where: strands/interrupt.py:82-95
+  ────────────────────────────────────────
+  Fact: Hooks can modify tool_use before the tool runs
+  Where: strands/hooks/events.py:135
+  ────────────────────────────────────────
+  Fact: agentic_chat has one agent shared by every user at module level, and
+    no session manager
+  Where: agent/agentic_chat/controller/agentic_chat_controller.py:13;
+    agent/agentic_chat_agent.py:43-46
+  ────────────────────────────────────────
+  Fact: The ABCA approval row stores tool_input_sha256, but the approve Lambda
+    never sees or checks it. The approver sees a 256-character preview
+  Where: agent/src/hooks.py:806-811, :70;
+    cdk/src/handlers/approve-task.ts:169-212
+
+  The agentic_chat row means parking is impossible today. There's nothing to
+  save and nobody else to resume. Fixing that shared agent is a prerequisite,
+  and it also fixes the leak between users found in Update 1.
+
+  ---
+
+  1. Pausing and resuming
+
+  Pause
+  Hold (ABCA coding task): The PreToolUse hook blocks and polls the row
+    (hooks.py:911). The call stays in memory
+  Park (chat conversation): A Strands hook calls event.interrupt(). The stream
+    sends APPROVAL_REQUIRED and ends. The session (messages and pending
+    interrupt) goes to S3
+  ────────────────────────────────────────
+  Server affinity
+  Hold (ABCA coding task): The same sandbox process. The approve Lambda is the
+    other server, and they talk only through the DynamoDB row
+  Park (chat conversation): None. Any pod loads the session and resumes
+  ────────────────────────────────────────
+  Resume trigger
+  Hold (ABCA coding task): The poll sees APPROVED, DENIED or EXPIRED
+  Park (chat conversation): The client gets a notification and calls POST
+    /stream {session_id, resume: {approval_id}}. Or a resume worker on the
+    approval-decided event does it
+  ────────────────────────────────────────
+  Resume mechanics
+  Hold (ABCA coding task): Unchanged: AWAITING_APPROVAL → RUNNING
+    (agent/src/task_state.py:729)
+  Park (chat conversation): The pod takes the session lease, reads the
+    decision, then calls agent([{"interruptResponse": {interruptId, response:
+    {approval_id, decision}}}]). On resume, event.interrupt() returns the
+    decision (strands/types/interrupt.py:100-108)
+  ────────────────────────────────────────
+  If the server dies
+  Hold (ABCA coding task): The task fails: the stranded reconciler after 2h,
+    or the orchestrator at the end of its poll window. Not resumable
+  Park (chat conversation): Nothing is lost. The next request resumes from S3
+  ────────────────────────────────────────
+  Cost while waiting
+  Hold (ABCA coding task): Holds a concurrency slot and a live sandbox
+    (AWAITING_APPROVAL is ACTIVE)
+  Park (chat conversation): Nothing
+
+  Why not park ABCA too: a Claude Code session running in an 8h sandbox can't be
+  checkpointed and moved. Holding is the honest choice; MicroVM suspend
+  (agent/src/microvm_lifecycle.py:162) is the cheaper variant. The two systems
+  share the contract, not the mechanism.
+
+  The chat park flow in steps:
+
+  Pod 1: tool call → ApprovalHook(BeforeToolCall) → policy: needs approval
+         → ApprovalGateway.create(action) → approval_id
+         → event.interrupt("approval", reason={approval_id})
+         → stream: APPROVAL_REQUIRED{approval_id, summary},
+  DONE{stop_reason:"interrupt"}
+         → S3SessionManager persists messages + interrupt_state; lease released
+  Approver: POST /approvals/{id}/decision {decision, action_hash}   (approval
+  gateway)
+  Pod 2: POST /stream {session_id, resume:{approval_id}}
+         → acquire session lease → load session from S3 → interruptResponse
+         → ApprovalHook gets decision → consume(approval_id, recomputed hash)
+         → tool runs with approval token → conversation continues
+
+  ---
+
+  2. State: what's stored and where
+
+  Approvals table: owned by an approval service, not by either agent runtime.
+  Agents may only create requests and read their own. Only a human JWT carrying
+  the approver role can decide. That keeps the trust boundary from U3: a sandbox
+  can't approve itself.
+
+  ApprovalRequest {
+    approval_id: string            // PK, ULID
+    subject: {
+      system: 'abca' | 'agentic_platform'
+      kind: 'task' | 'conversation'
+      id: string                   // task_id | session_id
+      tenant_id: string
+      requested_by: string         // user who owns the task/session
+    }
+    action: {
+      tool_name: string            // 'Write' | 'git_push' |
+  'mcp__billing__refund'
+      target: string               // 'github:o/r@<base_sha>' | 'billing-api:v1'
+      canonical_ref: string        // s3://approvals/<id>.json  (full args /
+  diff)
+      summary: string              // human headline, NOT the security boundary
+    }
+    action_hash: string            // sha256(JCS(canonical action)), see §4
+    policy: {
+      rule_ids: string[]; severity: 'low'|'medium'|'high'; policy_version:
+  string
+      approver_role: string        // 'task-owner' | 'billing-approver' |
+  'repo-admin'
+      allow_self_approval: boolean // false for high severity
+      scope: 'this_call'           // widening scopes not allowed for high
+  severity
+    }
+    resume: { mode: 'hold'|'park'; interrupt_id?: string; tool_use_id?: string;
+  request_id?: string }
+    status: 'PENDING'|'APPROVED'|'DENIED'|'EXPIRED'|'CANCELLED'|'CONSUMED'
+    created_at; expires_at; ttl     // ttl = expires_at + audit retention copy
+  first
+    decided_by?; decided_at?; decision_reason?; consumed_at?
+  }
+  GSI InboxIndex:   PK approver_role#tenant_id, SK status#created_at
+  GSI SubjectIndex: PK subject.id
+
+  Allowed status transitions. Each one is a conditional write on #status =
+  :from, the same pattern as ABCA's VALID_TRANSITIONS:
+
+  PENDING  → APPROVED | DENIED | EXPIRED | CANCELLED
+  APPROVED → CONSUMED | EXPIRED          (approval also expires if never used)
+
+  Where the rest lives:
+  - Chat session: a Strands S3SessionManager at sessions/<tenant>/<session_id>/,
+    plus a SessionLease item (session_id, owner_pod, lease_until) taken with a
+    conditional write. The lease stops two pods resuming the same session at
+    once. It also fixes Strands' ConcurrencyException from Update 1.
+  - The full canonical action goes to S3, with its hash in the row. The approver
+    UI renders it from S3 and checks the hash, so nobody approves a
+    256-character preview again.
+  - Audit: each decision is also appended to an immutable log before TTL deletes
+    the row. For ABCA that's TaskEvents.
+
+  ABCA: keep TaskApprovalsTable
+  (cdk/src/constructs/task-approvals-table.ts:97-108). Add action_hash,
+  approver_role, allow_self_approval, expires_at, canonical_ref and the CONSUMED
+  status, so it implements the same contract. Merging the two stores into one
+  service is phase 2; it isn't needed for correctness.
+
+  ---
+
+  3. If nobody approves
+
+  Window
+  Coding (hold): Per rule. Workflow edit: 30 min. ABCA limits 30–3600s
+    (contracts/constants.json)
+  Chat (park): Refund: 15 min. Up to 24h for asynchronous approvers
+  ────────────────────────────────────────
+  Expiry write
+  Coding (hold): The poll times out, then conditional PENDING → EXPIRED
+    (today's hooks.py:924-958, including the late-approval re-read)
+  Chat (park): A sweep queries InboxIndex and writes PENDING → EXPIRED, then
+    emits approval-decided
+  ────────────────────────────────────────
+  Effect
+  Coding (hold): The call is denied and the agent continues, as today.
+    Optional per-rule setting on_expiry: fail_task
+  Chat (park): The session must be resumed automatically with a deny.
+    Otherwise it stays stuck: any new user message raises TypeError
+    (strands/interrupt.py:82-89). The resume worker sends interruptResponse
+    {decision: EXPIRED}, and the tool returns "not executed: approval expired"
+  ────────────────────────────────────────
+  Escalation
+  Coding (hold): Notify at 50% of the window
+  Chat (park): Same, to the approver group
+  ────────────────────────────────────────
+  Never
+  Coding (hold): Auto-approve
+  Chat (park): Auto-approve
+
+  If the approval service itself is unavailable, everything fails closed: deny.
+  ABCA already does this (hooks.py:845-875).
+
+  ---
+
+  4. Binding the approval to the exact action
+
+  What gets hashed:
+
+  canonical_action = {
+    v: 1, tenant_id, subject_id, tool_name, target, policy_version,
+    args:   // the args the tool will ACTUALLY receive, after defaults
+      refund:   {order_id, customer_id, amount_minor: "5000", currency: "EUR"}
+  // money as string
+      write:    {path, content_sha256}
+      git_push: {repo, base_sha, head_sha, paths_changed[], diff_sha256}
+  }
+  action_hash = sha256( JCS(canonical_action) )      // RFC 8785 canonical JSON
+
+  - For code, bind to commits. A git commit hash is already a hash of the
+    content. Approving "push head_sha touching .github/workflows/*" binds the
+    exact tree, and a new commit made afterwards invalidates it.
+  - tenant_id, subject_id and target are inside the hash. An approval from one
+    task, repository or customer can't be replayed in another.
+
+  Enforced in three places:
+
+  1. At decision time: the approver's request must echo action_hash. The
+     decision condition is #status = :pending AND action_hash = :h AND
+     expires_at > :now. If the action was rebuilt between display and click, the
+     hashes differ and the request is rejected.
+  2. At execution time, single use (the key write): recompute the hash from the
+     call about to run, then:
+  UpdateItem Approvals[approval_id]
+    SET #status = CONSUMED, consumed_at = :now
+    ConditionExpression: #status = :approved AND action_hash = :h AND expires_at
+  > :now
+     - Only on success does the tool run.
+     - A different action produces a different hash, so the condition fails and
+       a new approval is needed.
+     - A second attempt finds #status = CONSUMED and fails.
+     - Two pods racing produce exactly one winner.
+     - ABCA change: consume before _allow_response (hooks.py:985-1004). Today it
+       allows as soon as it reads APPROVED.
+  3. At the resource itself: the consume step returns a short-lived approval
+     token signed with a KMS asymmetric key: {approval_id, action_hash, aud:
+     "billing-api", exp, jti}. The refund API:
+     - verifies the signature
+     - recomputes the hash from the request it actually received
+     - stores jti with a conditional put, so the token can't be used twice
+     - uses approval_id as the refund's idempotency key
+
+     This is the only layer that holds if the agent itself is compromised. ABCA
+     sandboxes run untrusted repository code.
+
+  Why three places: Strands hooks can modify tool_use
+  (strands/hooks/events.py:135). A hook registered after the approval hook could
+  change the arguments after the check. So the approval hook is registered
+  last, the refund tool re-checks inside its own code, and the resource checks
+  the token.
+
+  Scopes: high-severity rules allow only this_call. ABCA's wide scopes
+  (all_session and similar, hooks.py:987-989) would turn one bound approval into
+  a blanket pass.
+
+  CI workflow edits need a gate before the push. A Cedar write_file rule alone
+  is bypassed by Bash. The pre-push gate in ensure_pr runs git diff --name-only
+  base...HEAD -- .github/workflows. If it's not empty, the gate creates a
+  git_push approval bound to head_sha and pushes only if HEAD == head_sha at
+  consume time.
+
+  ---
+
+  5. Where the code changes
+
+  ABCA (paths under abca/)
+
+  Change: New rule write_ci_workflows: write_file, file_path like
+    "*.github/workflows/*", high severity, 1800s
+  File: agent/policies/soft_deny.cedar
+  ────────────────────────────────────────
+  Change: Pre-push gate bound to head_sha; catches Bash writes
+  File: agent/src/post_hooks.py, called before ensure_pr
+    (agent/src/pipeline.py:1711)
+  ────────────────────────────────────────
+  Change: action_hash replaces tool_input_sha256; full canonical action
+    written to S3; consume before allow
+  File: agent/src/hooks.py:806-826, :985-1004
+  ────────────────────────────────────────
+  Change: transact_consume_approval (APPROVED → CONSUMED, hash condition)
+  File: agent/src/task_state.py, next to :729
+  ────────────────────────────────────────
+  Change: Decision must echo action_hash; approver role and self-approval
+    check, replacing user_id = :caller
+  File: cdk/src/handlers/approve-task.ts:169-212, deny-task.ts:166-186
+  ────────────────────────────────────────
+  Change: GET /pending returns canonical_ref and the hash, not the preview
+  File: cdk/src/handlers/get-pending.ts
+  ────────────────────────────────────────
+  Change: Show the full action and its hash; --hash on approve
+  File: cli/src/commands/pending.ts, approve.ts
+  ────────────────────────────────────────
+  Change: Shared canonical-action schema and hash test vectors, run by both
+    the TS and Python suites
+  File: contracts/approval-action.schema.json,
+    contracts/approval-hash-vectors.json. Same precedent as
+    contracts/ua-vectors.json
+
+  Agentic Platform (paths under src/agentic_platform/ unless marked)
+
+  Change: Approval models and status transitions
+  File: core/models/approval_models.py (new)
+  ────────────────────────────────────────
+  Change: Client that forwards the user's JWT, like the memory client
+  File: core/client/approval_gateway/approval_gateway_client.py (new)
+  ────────────────────────────────────────
+  Change: Approval gateway service: create, get, decide, consume, inbox,
+    expiry sweep. Caller from JWT only
+  File: service/approval_gateway/{server.py, api/*.py} (new), using the
+    pattern of service/memory_gateway/api/caller_identity.py:9-21
+  ────────────────────────────────────────
+  Change: ApprovalHook (HookProvider on BeforeToolCallEvent): policy check,
+    create, interrupt, consume on resume
+  File: agent/agentic_chat/agent/approval_hook.py (new)
+  ────────────────────────────────────────
+  Change: One agent per session with S3SessionManager and the hook registered
+    last; refund tool passes the token
+  File: agent/agentic_chat/agent/agentic_chat_agent.py:43-46
+  ────────────────────────────────────────
+  Change: Remove the module-level agent; build one per session, under a lease
+  File: agent/agentic_chat/controller/agentic_chat_controller.py:13
+  ────────────────────────────────────────
+  Change: StreamEventType.APPROVAL_REQUIRED
+  File: core/models/streaming_models.py:14
+  ────────────────────────────────────────
+  Change: AgenticRequest.resume: {approval_id}
+  File: core/models/api_models.py:22
+  ────────────────────────────────────────
+  Change: Approvals table, session bucket, signing key; IRSA role for the
+    gateway only. The agent role gets no direct access, keeping the platform's
+    rule that agents go through gateways
+  File: infrastructure/modules/ (new DynamoDB and S3 modules,
+    irsa/approval_gateway.tf), Helm values
+
+  ---
+
+  6. Tests
+
+  1. Same hash in both languages. Every vector in approval-hash-vectors.json
+     gives the same hash in TypeScript and Python. Key order makes no
+     difference. Changing amount_minor from "5000" to "50000", or the head_sha,
+     changes the hash.
+  2. No reuse for a different action. Approve a €50 refund, then have the agent
+     call refund for €500 with the same approval_id. Consume fails on the hash
+     condition, the tool doesn't run, and a new approval is requested. For code:
+     approve the push, commit again, and the push is blocked because HEAD !=
+     head_sha.
+  3. Single use under concurrency. Two concurrent consumes of one approval yield
+     exactly one success. Two pods resuming the same session yield one lease
+     winner, and the tool runs exactly once. Use DynamoDB Local or ABCA's
+     emulator tier: mocks can't prove conditional writes.
+  4. Resume on a different pod. Agent instance 1 interrupts and the session is
+     saved to S3 (moto). A brand-new agent instance loads it and resumes with
+     interruptResponse. The tool runs once, the conversation continues, and
+     instance 1 is never touched.
+  5. Nobody approves. The sweep expires the request. The chat session is resumed
+     automatically with a deny, and the next user message works (no TypeError).
+     In ABCA the tool is denied and the task is back to RUNNING. Approving
+     after expiry returns 409.
+  6. Approver rules. High severity: the requester approving their own request
+     gets 403. A billing-approver from another tenant gets 404, with no hint
+     that the request exists. A decision with a stale action_hash gets 409.
+  7. Bash bypass caught. The agent writes .github/workflows/ci.yml with cat >.
+     The Cedar rule doesn't fire, the pre-push gate does, and no push happens
+     without an approval bound to that head_sha.
+
+  ---
+
+  7. What can go wrong
+
+  Risk: The two languages build the canonical form differently (floats,
+    Unicode, defaults added after the hook), so a legitimate approval never
+    matches
+  Mitigation: Money as integer strings; hash the arguments after defaults are
+    applied; shared test vectors in CI
+  ────────────────────────────────────────
+  Risk: A hook changes the arguments after approval
+    (strands/hooks/events.py:135)
+  Mitigation: Approval hook registered last; the tool re-checks; the resource
+    verifies the token
+  ────────────────────────────────────────
+  Risk: A compromised agent fakes an approval
+  Mitigation: Agents can't decide; deciding needs a human JWT with the
+    approver role; the resource checks the signed token
+  ────────────────────────────────────────
+  Risk: The session is stuck in interrupt state (TypeError on every message)
+  Mitigation: Expiry always resolves with an automatic deny; the controller
+    turns a stuck state into a deny
+  ────────────────────────────────────────
+  Risk: Stale approval (the order was refunded meanwhile; main moved)
+  Mitigation: Resource idempotency key = approval_id; base_sha is in the hash,
+    so a rebase needs re-approval
+  ────────────────────────────────────────
+  Risk: Rubber-stamping (too many prompts, or approving what you can't read)
+  Mitigation: Show the full diff or arguments from S3; per-task cap (ABCA:
+    50); only high-risk rules ask; no wide scopes for high severity
+  ────────────────────────────────────────
+  Risk: ABCA holds a slot and a sandbox while waiting; approval window longer
+    than the remaining lifetime
+  Mitigation: Already clipped to remaining lifetime (hooks.py:759-803); keep
+    windows short; MicroVM suspend
+  ────────────────────────────────────────
+  Risk: Notifications are lost
+  Mitigation: The inbox is always queryable; the client polls when it
+    reconnects; the expiry sweep is the final backstop
+  ────────────────────────────────────────
+  Risk: The approval service is down
+  Mitigation: Fail closed: deny. Never allow
+  ────────────────────────────────────────
+  Risk: Personal data in approval rows (refund customer)
+  Mitigation: KMS encryption, short TTL, only the hash and a reference in the
+    row
+  ────────────────────────────────────────
+  Risk: Two systems drifting apart
+  Mitigation: One schema and one set of test vectors in contracts/; merging
+    the two stores is phase 2
+
+  Nothing was changed. For the write-up, the strongest points to defend on the
+  call are §4.2–4.3 and the stuck-session risk in §3. The Strands TypeError is
+  easy to miss and is real at strands/interrupt.py:82-89.
+
+❯ P1: ten teams share the platform. One team must not read another's memory or
+  spend the whole budget. In both repos, where do tenant/team identity, quotas
+  and budgets live today, and where are they enforced? Check ABCA
+  shared/budgets.ts and the agentic-platform memory gateway and LiteLLM virtual
+  keys. What's missing?
+
+  Ran 9 shell commands (ctrl+o to expand)
+
+● Platform memory and LiteLLM keys are done. Checking the stray
+  LITELLM_MAX_BUDGET setting, then ABCA's remaining isolation points.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Neither repo has a "tenant" concept. ABCA treats any Cognito group as a
+  "team", and only for budgets. The agentic platform isolates per user, and has
+  no team concept at all. So neither can stop one team spending everyone's model
+  capacity. ABCA can't even stop one team reading another team's repo memory.
+
+  Paths below start at each repo's root. ABCA is at 681770d5, agentic-platform
+  at d94cc2f.
+
+  ABCA
+
+  Concern: Team identity
+  Where it lives: Cognito groups. The cognito:groups claim is read in
+    cdk/src/handlers/shared/gateway.ts:63-69 (via create-task.ts:54). Headless
+    callers (Linear, Jira, Slack) get their groups from AdminListGroupsForUser
+    (cdk/src/handlers/shared/budgets.ts:203-235). Copied onto the task as
+    team_ids (cdk/src/handlers/shared/create-task-core.ts:775; types.ts:163)
+  Where it's enforced: Only for budgets. Nothing else in ABCA reads team_ids
+  Gap: Any group counts as a team, including admin groups like the
+    registry-publish group (gateway.ts:71-75). A user in 3 groups is charged
+    to 3 team budgets at full cost each
+    (cdk/src/handlers/budget-rollup.ts:131, :166). If the user isn't found in
+    Cognito, team enforcement is skipped and only a metric fires
+    (budgets.ts:237-245)
+  ────────────────────────────────────────
+  Concern: Budgets
+  Where it lives: BudgetTable: a config row per scope, USER#<id> or
+    TEAM#<group>, holding a monthly limit and a hard-stop flag, plus monthly
+    spend rollups (budgets.ts:32-45, :113-121). Operators set them with
+    bgagent budget, which writes DynamoDB directly with AWS credentials
+    (cli/src/commands/budget.ts:197; cli/src/budget-store.ts:192-225)
+  Where it's enforced: Only at submit: checkBudgetAdmission
+    (budgets.ts:404-477), called at create-task-core.ts:464, fails closed.
+    Spend is added only when a task ends: ADD spend_usd
+    (budget-rollup.ts:144-166)
+  Gap: Not checked while tasks run, so 10 tasks submitted at once can each
+    pass the check and together overshoot it. A task with no max_budget_usd
+    has no dollar cap (cdk/src/handlers/shared/orchestrator.ts:668-669). With
+    no budget configured, the check does nothing
+  ────────────────────────────────────────
+  Concern: Quotas
+  Where it lives: UserConcurrency counter (orchestrator.ts:191-212; max 10 at
+    cdk/src/constructs/task-orchestrator.ts:421). API Gateway at 60 requests/s
+    with burst 100, WAF at 1000 requests per IP
+    (cdk/src/constructs/task-api.ts:463-464, :567-572)
+  Where it's enforced: Admission control in the orchestrator, per user
+  Gap: No per-team or system-wide cap. Ten users in one team can run 100
+    concurrent sandboxes. The documented 10-per-hour limit doesn't exist
+    (Update 1)
+  ────────────────────────────────────────
+  Concern: Memory
+  Where it lives: AgentCore Memory. The actor is owner/repo, or user:<id> for
+    tasks with no repo (agent/src/memory.py:57-65, :98-101, :175-176)
+  Where it's enforced: Namespace = repository
+  Gap: There's no team on the repo record. lookupRepo only checks that the
+    repo is onboarded and active
+    (cdk/src/handlers/shared/repo-config.ts:157-211). So a team-A user can
+    submit a task against team B's repo and gets B's repo memory and B's
+    GitHub token: the token comes per repo from the repo's config
+    (orchestrator.ts:585)
+  ────────────────────────────────────────
+  Concern: Model calls
+  Where it lives: Bedrock is called directly, with per-task STS tags {user_id,
+    repo, task_id} (agent/src/bedrock_creds_helper.py)
+  Where it's enforced: Cost attribution only
+  Gap: No live per-team throughput or spend limit. Cost is known only when the
+    task ends (agent/src/runner.py:733)
+
+  Agentic platform (paths under src/agentic_platform/ unless marked)
+
+  Concern: Identity
+  Where it lives: Cognito JWT, checked in
+    core/middleware/auth/auth_middleware.py:43-82 and put into request context
+  Where it's enforced: Only the memory gateway uses it (below). Skipped
+    entirely when ENVIRONMENT=agentcore (configure_middleware.py:29-30)
+  Gap: No tenant or team field anywhere. A grep for tenant, team_id and org_id
+    across src/ finds nothing. The chat agent never uses the identity (Update
+    1)
+  ────────────────────────────────────────
+  Concern: Memory
+  Where it lives: Postgres session_context and memory tables, each with a
+    user_id column
+    (service/memory_gateway/client/memory/pg_memory_client.py:49, :62).
+    Alternative backend: AgentCore Memory with actor_id = user_id
+    (bedrock_agentcore_memory_client.py:72, :159)
+  Where it's enforced: Done well, per user. Every controller replaces any
+    user_id in the request with the caller's
+    (service/memory_gateway/api/*_controller.py:11-14, using
+    caller_identity.py:9-21). Non-user tokens are rejected. Upsert can't take
+    over another user's session (pg_memory_client.py:145-151)
+  Gap: No team layer: no shared team memory, and no tenant_id in queries or
+    keys. Rows share one schema, separated by a WHERE clause only, with no
+    row-level security. No agent calls the memory gateway anyway (Update 1)
+  ────────────────────────────────────────
+  Concern: LiteLLM keys
+  Where it lives: One secret, LITELLM_KEY, equal to the master key
+    (infrastructure/modules/litellm/agent-secret.tf:15-20 =
+    litellm-secret.tf:9, :30). The comment admits it: "we default to using the
+    same key for all agents" (agent-secret.tf:1-3)
+  Where it's enforced: LiteLLM checks that the key is valid, nothing more
+  Gap: No virtual keys, teams or users exist. LiteLLM has a database
+    (DATABASE_URL, litellm-secret.tf:38), which is what virtual keys need, but
+    nothing ever calls /key/generate or /team/new, and grep finds no
+    max_budget. Every agent has gateway admin rights
+  ────────────────────────────────────────
+  Concern: Budgets and limits
+  Where it lives: litellm_config.yaml:57-66: only master_key, the UI and Redis
+    routing. The ECS stack sets LITELLM_MAX_BUDGET=100,
+    LITELLM_BUDGET_DURATION=1h
+    (infrastructure/modules/ecs/ecs-service.tf:112-118)
+  Where it's enforced: Unclear. That env var isn't in the YAML; I didn't
+    confirm LiteLLM reads it
+  Gap: Even if it works, it's one global $100/hour pool: one team can use it
+    up for all ten. No per-key or per-team rpm, tpm or budget. User identity
+    isn't forwarded to LiteLLM
+    (core/client/llm_gateway/litellm_gateway_client.py:18, :31-40)
+  ────────────────────────────────────────
+  Concern: Cloud access (IAM)
+  Where it lives: The EKS agent role can only read the one secret
+    (infrastructure/modules/irsa/agent.tf:36-47)
+  Where it's enforced: IRSA
+  Gap: That secret is the master key. On AgentCore, the runtime role can call
+    Bedrock directly, bypassing the gateway
+    (infrastructure/modules/agentcore/main.tf:164-185)
+
+  What's missing for "ten teams, no reading each other's memory, no draining the
+  budget"
+
+  1. A real tenant identity in both systems. That means a dedicated tenant_id or
+     team_id claim, e.g. a Cognito custom attribute or a reserved team: group
+     prefix, not "any group". Every write and every check needs to carry it.
+  2. Team ownership of resources in ABCA. The repo record needs team_id. Submit,
+     memory reads and GitHub token selection must check that the caller's team
+     owns the repo. Today any onboarded repo is open to every user. This is the
+     one real cross-team read in ABCA.
+  3. Team scoping of memory.
+     - ABCA: namespace team/<team>/<owner/repo>.
+     - Platform: a tenant_id column with Postgres row-level security, or a
+       separate schema per team, so a single missing WHERE clause doesn't leak
+       data.
+     - The platform's per-user scoping is good, but it stops at the user.
+  4. Live spend control instead of only checking at submit.
+     - ABCA needs to reserve budget at admission and settle when the task ends,
+       plus a default per-task max_budget_usd.
+     - The platform needs LiteLLM virtual keys per team, with max_budget,
+       budget_duration, rpm and tpm, and user and team metadata on every call.
+     - Retire the master key from agents.
+  5. Per-team concurrency and throughput quotas.
+     - ABCA: a TEAM# concurrency counter next to the per-user one, and a
+       system-wide cap.
+     - Platform: rpm and tpm per virtual key.
+     - Without these, one team is the noisy neighbour from U3.
+  6. One ledger across both systems. Today ABCA spend sits in its BudgetTable
+     and chat spend nowhere, so a team's real monthly total can't be capped. Use
+     one budget source the LLM gateway can enforce live.
+  7. Close the bypasses:
+     - the AgentCore runtime role's direct Bedrock access
+     - auth skipped when ENVIRONMENT=agentcore
+     - the onboarding gate and guardrail turning off when their env vars are
+       unset (repo-config.ts:160; Update 1)
+  8. Admin controls with an audit trail. ABCA budgets are set by anyone with AWS
+     credentials to the DynamoDB table. There's no API, no role check and no
+     audit event.
+
+  Nothing was changed. The LITELLM_MAX_BUDGET effect is the one claim I couldn't
+  prove from the code; the rest is from the lines cited. I can turn this into
+  the P1 design next: tenant claim, repo ownership, per-team virtual keys,
+  budget reservation, files and tests.
+
+❯ Design multi-team isolation: where the tenant id comes from (the JWT claim),
+  how it flows to every gateway, per-team quotas at the LLM gateway, memory
+  namespacing, and budget enforcement that doesn't overshoot (the rollup lag I
+  found in Update 1). Then: at 10x traffic, what breaks first (models, queues,
+  storage, or humans reviewing PRs)? Back it with numbers from the code where
+  possible.
+
+● I'll collect the numbers that set capacity in both repos before writing the
+  scale section.
+
+  Searched for 2 patterns, ran 5 shell commands (ctrl+o to expand)
+● The tenant ID should be one admin-set JWT claim, never a group or a request
+  body field. Each gateway derives it again from the verified credential. A
+  budget can't overshoot if admission reserves each task's maximum cost up front
+  with a conditional write. At 10x traffic, the chat pods break first, already
+  at 2 concurrent users. In ABCA, Bedrock throughput is the first infrastructure
+  limit, but the real limit is humans reviewing PRs.
+
+  Paths start at each repo's root. Where a number is my assumption and not from
+  code, I say so.
+
+  1. Where the tenant ID comes from
+
+  A single-valued Cognito custom attribute, custom:tenant_id:
+  - Only admins can write it; users can't change it.
+  - A Pre Token Generation trigger copies it into the access token, so every API
+    sees it, not just the ID token.
+  - One principal belongs to exactly one tenant. Teams inside a tenant can still
+    be groups, used for sharing.
+
+  Why not groups (what ABCA uses today):
+  - They're multi-valued, so a user in 3 groups is charged 3 times
+    (abca/cdk/src/handlers/budget-rollup.ts:131, :166).
+  - They include admin groups (abca/cdk/src/handlers/shared/gateway.ts:71-75).
+  - A user missing from Cognito silently skips team enforcement
+    (abca/cdk/src/handlers/shared/budgets.ts:237-245).
+
+  Principals without a user login. Each gets its tenant from a server-side
+  mapping, never from the incoming payload:
+  - Linear, Jira, Slack webhooks: the tenant is stored on the installation
+    mapping. ABCA already keeps that mapping:
+    abca/cdk/src/handlers/shared/jira-tenant-registry.ts and the Linear
+    workspace mapping.
+  - Machine-to-machine clients: a tenant_id claim on the client credentials.
+
+  2. How it flows to every gateway
+
+  The rule: a gateway never takes the tenant from the request body or a header.
+  It derives it from a credential it verified itself. The memory gateway already
+  does this for user_id (agentic-platform/src/agentic_platform/service/memory_g
+  ateway/api/caller_identity.py:9-21); extend it to tenant_id.
+
+  Hop: Client to ABCA API / platform agent
+  What carries the tenant: User JWT, checked by the Cognito authorizer (ABCA)
+    or AuthMiddleware (platform), then put into request context
+  ────────────────────────────────────────
+  Hop: Platform agent to memory, retrieval and approval gateways
+  What carries the tenant: The user JWT is forwarded, as
+    agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_gate
+  way_client.py:24-29
+    does. The gateway extracts the tenant itself
+  ────────────────────────────────────────
+  Hop: Platform agent to the LLM gateway
+  What carries the tenant: Same JWT, sent to a thin auth proxy in front of
+    LiteLLM. The proxy maps the tenant (and the workload, chat vs coding) to
+    that tenant's LiteLLM virtual key server-side, and adds user and metadata:
+    {tenant_id, user_id, session_id} for spend logs. Agents never hold a
+    LiteLLM key, so the master key in agent-secret.tf:15-20 goes away
+  ────────────────────────────────────────
+  Hop: ABCA orchestrator to the sandbox (asynchronous, runs up to 8h, longer
+    than a 1h Cognito token)
+  What carries the tenant: A platform-minted task token {tenant_id, user_id,
+    task_id, aud, exp ≤ 9h}, plus a tenant_id STS session tag next to today's
+    {user_id, repo, task_id} (abca/agent/src/bedrock_creds_helper.py)
+  ────────────────────────────────────────
+  Hop: Storage access from the sandbox
+  What carries the tenant: IAM conditions on aws:PrincipalTag/tenant_id:
+    DynamoDB dynamodb:LeadingKeys, S3 key prefixes. That way even a
+    compromised sandbox, running untrusted repo code, can't read another
+    tenant's rows
+  ────────────────────────────────────────
+  Hop: Records written
+  What carries the tenant: tenant_id on every task record, approval,
+    orchestration row and budget key. Snapshotted at submit, like team_ids
+    today (abca/cdk/src/handlers/shared/create-task-core.ts:775)
+
+  3. Per-team quotas at the LLM gateway
+
+  LiteLLM teams and virtual keys support max_budget, budget_duration, tpm_limit
+  and rpm_limit. LiteLLM already has the database those need
+  (litellm-secret.tf:38) and Redis, which the router already uses
+  (litellm_config.yaml:61-66), so the limits are shared across replicas.
+
+  How to shape the limits:
+  - Global capacity is the account's Bedrock TPM/RPM quota. It's an AWS Service
+    Quota, not in either repo.
+  - Per tenant: a guaranteed slice (quota ÷ 10, overcommitted about 1.5–2x) with
+    a hard tpm_limit and rpm_limit.
+  - Per workload key inside a tenant:
+    - chat gets a reserved share and priority
+    - coding gets the rest and is throttled first, because a coding task can
+      retry while a chat user is waiting on screen
+  - Replace the single global LITELLM_MAX_BUDGET=100 per hour
+    (infrastructure/modules/ecs/ecs-service.tf:112-118), which any one team can
+    drain for all.
+
+  ABCA's catch: Claude Code talks to Bedrock directly with SigV4
+  (abca/agent/src/runner.py:176-189), so it never passes through LiteLLM (U3).
+  Until a gateway endpoint that speaks Anthropic's format exists, enforce ABCA's
+  tenant limits inside ABCA:
+  - tenant concurrency (§5)
+  - budget reservation (§5)
+  - one Bedrock application inference profile per tenant, for cost attribution
+    only, not throttling
+
+  4. Memory namespacing
+
+  Agentic platform
+  - Postgres: add tenant_id NOT NULL to session_context and memory
+    (agentic-platform/src/agentic_platform/service/memory_gateway/client/memory/
+    pg_memory_client.py:49, :62), with indexes leading on (tenant_id, user_id,
+    …).
+  - Row-level security: CREATE POLICY t ON memory USING (tenant_id =
+    current_setting('app.tenant_id')). The gateway runs SET LOCAL app.tenant_id
+    per transaction from the verified JWT, and its database role has no
+    BYPASSRLS. Today a single forgotten WHERE clause is the only barrier
+    (pg_memory_client.py:92-96); with RLS it isn't.
+  - AgentCore Memory: actor_id = "<tenant>:<user>", namespaces
+    /tenant/{t}/user/{u}/…. This replaces the "default_user" fallback
+    (bedrock_agentcore_memory_client.py:72).
+
+  ABCA
+  - The repo record gets tenant_id
+    (abca/cdk/src/handlers/shared/repo-config.ts:157-211). Submit checks that
+    the caller's tenant owns the repo, returning 404 to avoid confirming the
+    repo exists, before memory or the GitHub token are touched. This closes
+    today's real cross-team read: any user can currently run against any
+    onboarded repo and get its memory and token
+    (abca/cdk/src/handlers/shared/orchestrator.ts:585).
+  - Memory actor becomes <tenant>/<owner/repo>
+    (abca/agent/src/memory.py:57-101).
+  - A repo shared by two teams needs an explicit grant list on the repo record,
+    not an open default.
+
+  Shared team memory goes at /tenant/{t}/shared/. Members can read it. Writes
+  need review, because shared memory is a prompt-injection path (U3).
+
+  5. Budget enforcement that doesn't overshoot
+
+  Today: the budget is checked at submit (create-task-core.ts:462-517). Spend is
+  added only when a task ends (budget-rollup.ts:144-166). A task with no budget
+  has no cap (orchestrator.ts:668-669). So N tasks submitted together each see
+  the same unspent balance.
+
+  Fix: reserve at admission, settle when the task ends.
+
+  The ledger item, one per tenant per month: PK=TENANT#t, SK=2026-12, with
+  limit_usd, available_usd, reserved_usd, committed_usd.
+
+  DynamoDB condition expressions can't add up attributes (you can't write
+  committed + reserved + :r <= limit). So store available directly and make
+  every operation keep it current:
+
+  reserve (admission):   SET available = available - :r, reserved = reserved +
+  :r
+                         ADD holds :taskIdSet
+                         ConditionExpression: available >= :r AND NOT
+  contains(holds, :taskId)
+  settle (task terminal): SET available = available + :r - :actual,
+                             reserved = reserved - :r, committed = committed +
+  :actual
+                         DELETE holds :taskIdSet
+                         ConditionExpression: contains(holds, :taskId)      //
+  idempotent
+  limit change:          SET available = available + (:newLimit - :oldLimit)
+  cond limit_usd = :oldLimit
+
+  Why it can't overshoot:
+  - Every task needs a cap. Remove "no cap" (orchestrator.ts:668-669) and set a
+    default max_budget_usd, say $5 (my number). The hold r is that cap.
+  - The sandbox already stops at the cap: max_budget_usd is passed to Claude
+    Code (abca/agent/src/runner.py:600-603). Actual spend ≤ the hold, except
+    possibly the last turn. That bounds overshoot to one turn's cost, not N
+    tasks' worth.
+  - Settling can push available below zero, which blocks new admissions until
+    the next period.
+  - The two conditional writes are the guarantee. Concurrent admissions are
+    serialised on one item; the one that would go negative fails and the task is
+    QUEUED or rejected.
+
+  Wiring:
+  - Reserve in checkBudgetAdmission
+    (abca/cdk/src/handlers/shared/budgets.ts:404). It becomes a write, not a
+    read. Reserve against both the tenant and the user, in one
+    TransactWriteItems.
+  - Settle replaces the rollup in budget-rollup.ts, on the same stream.
+  - A sweep releases orphaned holds for tasks that ended but never settled,
+    charging the full hold when cost is unknown.
+  - Reserve concurrency the same way: a TENANT#t counter in UserConcurrency with
+    a cap, using the same conditional increment as the per-user one
+    (orchestrator.ts:191-212), plus one system-wide cap.
+
+  Chat:
+  - LiteLLM's team max_budget is the soft layer: I haven't verified how promptly
+    LiteLLM updates spend.
+  - The hard layer is the auth proxy leasing budget in chunks: reserve $1 from
+    the ledger and spend it locally across requests. That avoids one ledger
+    write per request.
+
+  Hot item: at roughly 1,000 writes per second, one DynamoDB item hits its
+  partition limit. Coding admissions won't get near it. Per-request chat holds
+  would, which is why the proxy leases chunks.
+
+  6. At 10x traffic, what breaks first?
+
+  Today's limits come from code:
+  - 10 concurrent tasks per user (abca/cdk/src/stacks/agent.ts:666)
+  - no team or system cap (Update 1)
+
+  So 10x users means 10x concurrent sandboxes and 10x Bedrock load with nothing
+  in between.
+
+  Order: 0. The chat pods (platform), before 10x
+  What breaks: Already at 2 concurrent users per pod
+  Evidence: agentic-chat has replicaCount: 1 and a 100m CPU request
+    (k8s/helm/values/applications/agentic-chat-values.yaml:9, :31). One shared
+    Strands agent per pod (controller/agentic_chat_controller.py:13) rejects a
+    second simultaneous request with ConcurrencyException (Update 1). Behind
+    it: LiteLLM replicaCount: 1 at 100m CPU
+    (k8s/helm/charts/litellm/values.yaml:9, :28); Redis cache.t4g.micro × 2
+    (infrastructure/modules/elasticache/variables.tf:59-75); Aurora
+    db.t4g.medium (infrastructure/modules/postgres-aurora/variables.tf:61-65).
+    Fix: an agent per session plus horizontal autoscaling
+  ────────────────────────────────────────
+  Order: 1. Models (ABCA infrastructure)
+  What breaks: Bedrock TPM/RPM per account, shared by every tenant with no
+    partitioning
+  Evidence: A task runs up to 500 turns, default 100
+    (abca/cdk/src/handlers/shared/validation.ts:34). Each turn resends context
+    of up to a 100K-token starting prompt
+    (abca/cdk/src/handlers/shared/context-hydration.ts:132) that grows over
+    time. Assumption: about 50K input tokens per turn × 100 turns ≈ 5M input
+    tokens per task, mostly cache reads. Throttling makes Claude Code retry
+    and slow down, so tasks run into the 8h ceiling and end TIMED_OUT, which
+    costs money and produces nothing. The quota is an AWS Service Quota, not
+    in the code
+  ────────────────────────────────────────
+  Order: 2. Sandbox compute
+  What breaks: AgentCore concurrent-session and Fargate quotas per account
+    (not in code); one NAT gateway (abca/cdk/src/constructs/agent-vpc.ts:162).
+    That NAT is a single-AZ failure point and a cost line, not a throughput
+    limit (it scales into the tens of Gbps)
+  Evidence:
+  ────────────────────────────────────────
+  Order: 3. Queues
+  What breaks: They don't break; they get unfair. QUEUED is per user and ends
+    FAILED after 24h (abca/cdk/src/handlers/reconcile-admission-queue.ts:81).
+    With no tenant fairness, one team's backlog delays nobody else, but
+    nothing enforces shares either
+  Evidence:
+  ────────────────────────────────────────
+  Order: 4. Storage
+  What breaks: Last. DynamoDB on-demand. Arithmetic: 1,000 running tasks × 1
+    poll read per 30s ≈ 33 reads/s
+    (abca/cdk/src/handlers/orchestrate-task.ts:78), plus heartbeats every 45s
+    ≈ 22 writes/s. Small. The orchestration sweep is a full table scan every
+    10 min
+    (abca/cdk/src/handlers/reconcile-stranded-orchestrations.ts:124-142;
+    constructs/stranded-orchestration-reconciler.ts:108). It grows with the
+    table but TTL bounds it. The budget ledger item only gets hot with
+    per-request chat holds (§5)
+  Evidence:
+  ────────────────────────────────────────
+  Order: The real bottleneck: humans reviewing PRs
+  What breaks: Every successful task opens a PR
+    (abca/agent/src/pipeline.py:1711). Machines scale 10x with a quota
+    increase. Reviewers don't
+  Evidence: Assumption: about 20 min per agent PR, so about 20 PRs per
+    reviewer per day. At 10x the unmerged queue grows without limit. Stacked
+    dependents (E1) wait or get restacked over and over, and budget goes into
+    PRs nobody merges. ABCA already measures this: the hourly PR-outcome sweep
+    records merged / closed (abca/cdk/src/constructs/pr-outcome-sweep.ts:120;
+    abca/cdk/src/handlers/shared/pr-outcome.ts:96). Watch opened vs merged per
+    day and PR age. Mitigation: a quota on open unmerged PRs per repo and
+    tenant at admission, and stronger automatic checks (the CI-green gate from
+    E1) so a human reviews fewer, better PRs
+
+  The one-line answer: the chat platform breaks almost immediately on its own
+  pods. ABCA's first infrastructure wall is Bedrock throughput. The limit no
+  quota increase fixes is human review.
+
+  7. Tests
+
+  1. No overshoot under concurrency. 20 concurrent admissions for a tenant with
+     $20 available, each holding $5: exactly 4 succeed. After settling at actual
+     costs, available = limit - committed exactly. Settling the same task twice
+     has no effect.
+  2. Tenant can't come from the request. A request with tenant_id: "B" in its
+     body or headers, sent with a tenant-A JWT, reads and writes only tenant A.
+     With RLS on, running the memory query with no WHERE clause still returns
+     only tenant A's rows.
+  3. Cross-tenant repo. A tenant-A user submits against a tenant-B repo: 404. No
+     memory read and no GitHub token fetch happens; assert on mocks of both
+     clients.
+  4. Gateway quota. Tenant A floods tpm_limit and gets 429s, while tenant B's
+     requests in the same window succeed. Chat keeps its reserved share while
+     coding is throttled.
+  5. Sandbox IAM. With session tag tenant_id=A, GetItem on a TENANT#B key and an
+     S3 read under tenants/B/ are both denied by IAM.
+
+  Nothing was changed. Before the call, check the two numbers marked as
+  assumptions (tokens per turn, review minutes per PR) against your own
+  experience. The rest comes from the cited lines.
+
+❯ Explain my E1, E5 and P1 designs in plain language so I can defend them on a
+  call. List 6 likely interviewer pushbacks (e.g. "why not just poll?", "what
+  at 100x load?") with short answers.
+
+● Here's each design in plain words, then six pushbacks with short answers you
+  can give out loud.
+
+  ---
+
+  E1: Task B waits for task A
+
+  The idea. B is created but parked in a new status, BLOCKED. It costs nothing
+  while it waits: no sandbox, no concurrency slot. When A finishes, B either
+  starts from A's branch or is failed with a clear reason.
+
+  Where the dependency lives.
+  - On B's own task row: "I'm waiting on {A}", stored as pending_deps.
+  - In a small separate table: "A has these dependents waiting on it". DynamoDB
+    can't search inside a list, so this table is how A finds its dependents.
+  - Not in the ticket. Linear and Jira are only an input. ABCA already copies
+    the ticket graph once and freezes it.
+
+  What "A is finished" means. A's task is COMPLETED, its build didn't fail, and
+  its PR really exists on GitHub. The last part matters because today ABCA
+  trusts the agent's own word and never checks GitHub (Update 1).
+
+  What B starts from. A's branch, at the exact commit that passed. If B depends
+  on two tasks, it starts from main and merges both branches in. That's how
+  ABCA's Linear sub-issues already work (selectBaseBranch).
+
+  If A fails or is cancelled. B is failed or cancelled immediately, with the
+  reason recorded. B's own dependents follow automatically, because B's final
+  status goes through the same stream. Nobody waits forever.
+
+  No double start. Two writes on B's row, both conditional:
+  1. Remove A from B's waiting list. Doing this twice is harmless.
+  2. If the list is now empty, change B from BLOCKED to SUBMITTED, only if it's
+     still BLOCKED.
+
+  Only one caller can win step 2, and only the winner starts B.
+
+  No cycles. You can only depend on a task that already exists, and you can
+  never edit the list afterwards. So every arrow points from a newer task to an
+  older one, and a loop can't form.
+
+  Where I pushed back on my own first idea. I first wanted "start B when A's PR
+  is green, and rebase B if A changes". The problems:
+  - ABCA can't see CI status today.
+  - Green is exactly when review starts, so A is most likely to change right
+    then.
+  - A rebase needs a force push, which ABCA's own policy puts behind human
+    approval.
+
+  So B catches up by merging A's changes, not rebasing. The one place a rebase
+  is justified is when A is squash-merged, and then the platform does it, not
+  the agent.
+
+  ---
+
+  E5: A human approves before a risky action
+
+  The idea. Before a risky tool call runs (a refund, editing a CI workflow
+  file), the system stops, asks a person, and continues only on a "yes" that
+  matches exactly what they saw.
+
+  Two ways to pause:
+  - Hold (coding tasks). The sandbox keeps the call waiting in memory and checks
+    for a decision. ABCA already does this; the task shows AWAITING_APPROVAL.
+  - Park (chat). Save the conversation and end the request. Any server can pick
+    it up later. Strands has this built in: interrupts, saved by its session
+    manager.
+
+  What's stored. One approval record: who asked, what action, a hash of the
+  action, its status, and an expiry time. The full details go to S3, so the
+  approver sees everything, not a 256-character preview.
+
+  Binding it to the exact action.
+  - I hash the exact action: tool name, arguments, target, tenant.
+  - For code changes I bind to the commit ID, which is already a fingerprint of
+    the code.
+  - When the action is about to run, I recompute the hash. The approval is
+    marked "used" only if the hashes match and it's still unused.
+  - A different action produces a different hash, so it's rejected. Using it
+    twice fails because it's already marked used.
+  - For money, the refund API checks a signed token too, so even a compromised
+    agent can't fake an approval.
+
+  If nobody approves. It expires, and the action is treated as denied. It's
+  never approved automatically.
+  - A coding task continues without the action.
+  - A chat conversation must be resumed with an automatic "denied". Otherwise
+    Strands rejects every later message in that session with an error.
+
+  Gaps I found in today's ABCA:
+  - The person who submitted a task approves their own requests.
+  - Bash can write a workflow file without matching the file rule.
+  - The stored hash is never checked.
+
+  ---
+
+  P1: Ten teams sharing the platform
+
+  The idea. Every request carries a team ID that nobody can fake. Every service
+  checks it for itself, and every team gets its own spend and capacity limits.
+
+  Where the team ID comes from. One admin-set field on the user's login (a
+  Cognito custom attribute), copied into the token. Not groups: those can hold
+  several values, and ABCA currently charges a user's cost once to every group
+  they're in.
+
+  How it travels. Services never trust a team ID in a request. They read it from
+  the token they verified themselves.
+  - Chat agents forward the user's token.
+  - ABCA sandboxes run longer than a token lasts, so they get their own signed
+    task token plus an IAM tag. AWS itself then blocks reading another team's
+    data.
+
+  Memory.
+  - Chat memory gets a team column, with database row-level security. Even a
+    forgotten filter can't leak another team's data.
+  - ABCA's memory is keyed per repo, and repos have no owner today, so anyone
+    can run a task on any team's repo and get its memory and GitHub token. I add
+    an owning team to each repo.
+
+  Quotas. Each team gets its own LiteLLM virtual key with spend and rate limits,
+  instead of every agent sharing the master key. Chat gets priority over coding
+  tasks, because coding tasks can wait and retry.
+
+  Budgets that can't overshoot.
+  - Today the check happens at submit, and spend is added only when the task
+    ends. Ten tasks submitted together all see the same money.
+  - I reserve each task's maximum cost up front, with one conditional write on a
+    running "available" balance, and refund the unused part at the end.
+  - Every task must have a cost cap. The agent already stops at its cap, so
+    overshoot is at most one step's cost.
+
+  At 10x traffic:
+  - The chat platform breaks first, at about 2 concurrent users per pod: 1
+    replica and one shared agent.
+  - ABCA's first infrastructure limit is Bedrock throughput.
+  - The real limit is people reviewing PRs. Machines scale; reviewers don't.
+
+  ---
+
+  Six likely pushbacks
+
+  1. "Why not just poll every minute for finished tasks?"
+  At 10 tasks, polling is fine. At scale, it re-reads every waiting task every
+  minute, mostly finding nothing. A stream reacts within seconds and only to the
+  task that changed. I do keep a 10-minute sweep, but only as a backstop for
+  lost events, and it queries the BLOCKED status index rather than scanning the
+  table. Polling doesn't fix double starts either: two pollers can both see "A
+  done". The conditional write is what prevents a double start.
+
+  2. "What happens at 100x load?"
+  - The models run out first. That needs per-team quotas and an account quota
+    increase, and coding work gets throttled before chat.
+  - The budget ledger becomes a hot item. It's one DynamoDB item at about 1,000
+    writes per second. The fix is to reserve budget in chunks, say $1 at a time,
+    instead of on every request.
+  - The full-table sweep must become a query on a status index.
+  - Human review is hopeless at 100x without a cap on open PRs per team and much
+    stronger automatic checks.
+
+  3. "Why a new BLOCKED status? Just reuse QUEUED."
+  QUEUED means "waiting for a free slot", and a pickup job moves it to SUBMITTED
+  when a slot frees up. That would start B before A finished. BLOCKED means
+  "waiting for another task", and only the dependency logic can release it.
+  Keeping them separate also keeps VALID_TRANSITIONS strict: the code refuses
+  BLOCKED → RUNNING outright.
+
+  4. "Why not wait until A is merged? It's simpler."
+  It is simpler and safer, so I offer it as an option (start_on: merged). But
+  review can take days, and B sits idle the whole time. Stacking on A's branch
+  gets work done in parallel; the cost is handling changes to A. I make that
+  cost bounded: mark B stale, catch up by merging, cap the number of catch-ups,
+  and count them against the budget.
+
+  5. "Isn't a hash overkill? The user can see what they approved."
+  They see a 256-character preview, and the full action could be different.
+  Without a hash:
+  - the call could change between approval and execution
+  - one approval could be reused for a second action
+  - a compromised agent could reuse an old "yes"
+
+  The hash makes an approval mean "this exact action, once". A commit ID gives
+  that for free on code. For money, the payment API itself checks the hash,
+  because the agent might be the thing that's compromised.
+
+  6. "Why not one shared system for everything, both repos?"
+  I share what's safe to share: identity, the LLM gateway, budgets, the approval
+  contract and tracing. I keep separate what crosses a trust boundary. ABCA
+  sandboxes run untrusted repo code, so they never get the shared master key and
+  never write to chat memory. Sharing everything means one poisoned repo can
+  reach every chat user. The approval stores can merge later; correctness
+  doesn't need it.
+
+  ---
+
+  Know these by heart, since they show you read the code rather than the docs:
+  - Finalize never checks GitHub: orchestrator.ts:1163-1226
+  - The chat agent's LiteLLM key is the master key: agent-secret.tf:19 =
+    litellm-secret.tf:30
+  - Strands rejects new messages while an interrupt is pending:
+    strands/interrupt.py:82-89
+
+❯ Write update2.md: E1, E5, P1. For each: where it plugs in (files and
+  interfaces), data and API shape changes, tests, what can go wrong. Short and
+  specific with file:line. Leave "What I verified myself" as a heading only.
+
+● Write(update2.md)
+  ⎿  Wrote 283 lines to update2.md
+       1 # Update 2: Extend (E1, E5, P1)
+       2
+       3 Code read:
+       4 - **ABCA:** `main` at `681770d5`.
+       5 - **Agentic platform:** pinned `d94cc2f`.
+       6 - **Strands 1.23.0:** the version in `uv.lock`. Paths starting `
+         strands/` are in that package.
+       7
+       8 Paths are relative to each repo root. Every "today" claim was ch
+         ecked in the code at these commits.
+     … +275 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Written for: the Physarum reviewers reading your Update 2 reply.
+
+  I've written update2.md. It's 283 lines and follows the same layout as
+  update1.md. E1, E5 and P1 each have the same sections: what exists today, the
+  design, where it plugs in (file:line), data and API changes, tests, and what
+  can go wrong. "What I verified myself" is a bare heading at the end for you to
+  fill in.
+
+  Every file:line in it comes from code read in this session.
+
+  Before you send it:
+  - Two numbers are assumptions, not code: about 50K input tokens per turn, and
+    about 20 minutes of review per PR. I left them out of the file, but they
+    came up in our discussion of the 10x question, so expect to be asked. The
+    file only cites the turn limits and the PR sweep.
+  - One claim is marked unconfirmed in the file: whether LiteLLM actually reads
+    LITELLM_MAX_BUDGET. Leave the wording as it is.
+  - Good lines to spot-check yourself for the "What I verified myself" section:
+    - abca/cdk/src/handlers/shared/orchestration-release.ts:445-460: the
+      conditional claim
+    - abca/cdk/src/handlers/github-webhook.ts:94: push and PR events are dropped
+    - abca/cdk/src/handlers/approve-task.ts:177: users approve their own
+      requests
+    - agentic-platform/infrastructure/modules/litellm/agent-secret.tf:19 against
+      litellm-secret.tf:30: the master key
+    - strands/interrupt.py:82-89: in the Strands 1.23.0 source
+
+    Grep a few of these, then write the section in your own words.
+
+  Nothing else in the repos was touched.

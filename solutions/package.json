@@ -1,0 +1,19 @@
+{
+  "name": "physarum-takehome-solutions",
+  "private": true,
+  "description": "Code for E1, J1, P1 and E5 (TypeScript). J2 is Python, see j2/.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:unit": "jest --testPathIgnorePatterns emulator"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,2786 @@
+
+❯ Gaurav Aithmia
+    Attachments
+    21:31 (20 minutes ago)
+    to me, rajat, siddhi.vinaykam
+
+    Hi Gaurav,
+
+    Thank you for your interest in the final round. Your take-home assignment
+  is
+    attached as a PDF. Below is the context and a short summary, so it is clear
+    what we are asking and why.
+
+    WHY WE ARE GIVING YOU THIS
+
+    - We build enterprise Software Factory / coding platforms and enterprise
+    agent platforms, in large brownfield codebases.
+    - This is a significant part of Physarum's work. It is already deployed for
+  a
+    Fortune 100 client, and we have a roadmap for these products over the next
+    12 months.
+    - The assignment mirrors the real job.
+    - A short call cannot show whether someone can read an unfamiliar codebase,
+    reason well with AI tools, and extend a system sensibly.
+    - This take-home lets you work at your own pace with your own tools, so the
+    final call becomes a conversation about your thinking.
+    - There is no single right answer.
+
+    THE TWO IDEAS, IN BRIEF
+
+    - Background coding agent: you give it a task such as "add a health-check
+    endpoint" in a large existing codebase. It works in an isolated
+  environment,
+    runs tests and opens a pull request for a person to review. The engineering
+    is in everything around the agent: queues, state, safety, cost and quality
+    checks.
+    - Agent platform: a way for a company to run many agents safely. It covers
+    how agents reach models, data and tools, how conversations are remembered,
+    what each call costs, and how we know an answer was good.
+    - The PDF explains both with diagrams.
+    - You do not need an AWS account, and nothing needs to be deployed.
+
+    LINKS
+
+    - ABCA (background coding agents on AWS):
+    https://github.com/aws-samples/sample-autonomous-cloud-coding-agents
+    - ABCA docs:
+    https://aws-samples.github.io/sample-autonomous-cloud-coding-agents/
+    - ABCA agent guide:
+  https://github.com/aws-samples/sample-autonomous-cloud-co
+    ding-agents/blob/main/AGENTS.md
+    - Agentic platform, pinned commit (please use exactly this one):
+
+  https://github.com/aws-samples/sample-agentic-platform/tree/d94cc2fe58f530e47
+    a1c51e032fa30f269690198
+    - Agentic platform agent guide:
+  https://github.com/aws-samples/sample-agentic
+    -platform/blob/d94cc2fe58f530e47a1c51e032fa30f269690198/AGENTS.md
+
+    WHAT WE ARE ASKING (about 3 to 4 hours, in three short updates)
+
+  1. Understand
+    - Trace one coding task and one chat request through the code.
+    - Say what you would share between the two systems.
+    2. Extend
+    - Explain how you would run agents one after another with dependencies
+    (required).
+    - Pick one extension and one platform or developer-tools question.
+    3. Judge AI work
+    - Review a flawed AI-generated design (required), plus one more.
+    - Finish with a short reflection.
+    - Every question comes with a concrete example.
+    - Short, specific answers with real file paths beat long essays.
+    - Code is optional.
+
+    HOW TO SEND YOUR WORK
+
+    - Reply to this email with each update as you finish it.
+    - Send everything by Wednesday 9 December, 6:00 PM IST.
+    - If you need more time, please let us know.
+    - Use GPT, Claude, Cursor or any tool you like.
+    - Share the chats or prompts you used, unedited.
+    - Add a short note on what you checked yourself.
+
+    THE FINAL CALL
+
+    - We will discuss your answers on the call: how you read the system, why
+  you
+    chose your approach, and what you verified yourself.
+    - Your slot will follow separately.
+  what are they asking me to in this assignment explain me and do not touch
+  anything just give me detailed explination what they want what i have to do
+
+● Let me check, read-only, whether the assignment PDF is in your folder, since
+  the actual questions are in it.
+
+  Listed 1 directory (ctrl+o to expand)
+
+● You already have both repos cloned and some files there. I'll read the pasted
+  text file, which is probably the assignment PDF's text, so I can explain the
+  real questions.
+
+  Read 1 file (ctrl+o to expand)
+
+● I didn't change anything. I only listed your takehome folder and read one text
+  file in it, which turned out to be a saved copy of an earlier chat where the
+  assignment PDF was summarised.
+
+  The original assignment PDF is not on this machine. The email only gives a
+  summary, so the question details below (U1, E1, J1 and so on) come from that
+  earlier summary. Check them against the real PDF before you answer.
+
+  ---
+
+  1. What this is
+
+  Physarum is a company that builds AI coding tools and AI agent platforms for
+  large enterprises. This take-home is the final round before your last
+  interview. It checks three things:
+
+  1. Can you read a large codebase you have never seen and explain how it really
+     works?
+  2. Can you design a sensible new feature that fits into it?
+  3. Can you tell when an AI tool's answer is wrong?
+
+  You don't have to build or deploy anything. You don't need an AWS account, and
+  code is optional. The work is reading code and writing short, specific
+  answers that name real file paths.
+
+  2. The two codebases
+
+  What it does
+  ABCA (background coding agent): You give it a task like "add a health-check
+    endpoint". It starts an isolated sandbox, edits the code, runs tests and
+    opens a pull request for a person to review.
+  Agentic Platform: Lets a company run many chat agents safely. Agents reach
+    the model, memory and data through shared "gateways" instead of holding
+    cloud credentials.
+  ────────────────────────────────────────
+  Where the real engineering is
+  ABCA (background coding agent): Queues, task state, safety, cost limits,
+    quality checks
+  Agentic Platform: Identity, conversation memory, cost per call, judging
+    answer quality
+  ────────────────────────────────────────
+  Version
+  ABCA (background coding agent): Latest main
+  Agentic Platform: Only the pinned commit d94cc2fe…. Using the latest code
+    would be a mistake.
+
+  Both repos already have an AGENTS.md guide, and reading it first is a good
+  start.
+
+  3. The three updates
+
+  Update 1: Understand (all required)
+
+  - U1: Trace one coding task (for example, "fix a typo in the README") through
+    ABCA from the CLI to an open PR. Cover:
+    - which component receives it
+    - what is checked before money is spent on compute
+    - each stage and the file it lives in
+    - where task state is stored
+    - what happens if something crashes
+    - where budgets, concurrency limits, policies and isolation are enforced
+  - U2: Trace one chat message (for example, "Summarise what we discussed
+    yesterday") through the Agentic Platform. Cover:
+    - which layer is the thin server, which holds business logic, and which
+      holds the agent
+    - where the user's identity (JWT) enters
+    - where chat history is read and written
+    - what is actually sent to the LLM
+    - why agents use gateways instead of their own cloud credentials, with pros
+      and cons
+  - U3: If one company ran both systems, what would you share and what would you
+    keep separate? A box diagram is fine. Also say what the coding agent would
+    gain from the gateways, what would be hard, and the 2 biggest risks of
+    sharing.
+
+  Update 2: Extend (3 answers)
+
+  - E1 (required): run agents in order, with dependencies. Task B depends on
+    task A, and B must start from A's branch. Explain:
+    - where the dependency is stored, with tradeoffs
+    - what "A is finished" means: PR opened, tests passing, or merged
+    - what happens if A fails or the dependencies form a loop
+    - how you stop B from being started twice
+  - Pick one extension:
+    - E2: GitLab as a task source
+    - E3: one task across several repos
+    - E4: more metrics, such as cost per merged PR
+    - E5: human approval before a risky action
+    - E6: a read-only MCP tool, get_invoice
+  - Pick one platform or developer-tools question:
+    - P1: multi-tenant isolation and budgets
+    - P2: tracing one request across services
+    - D1: developer setup (read mise.toml and the Makefile)
+    - D2: AGENTS.md and quality gates
+  - Each answer covers the same four points:
+    - where it plugs in (files and interfaces)
+    - changes to data and API shapes
+    - tests you would add
+    - what can go wrong
+
+  Update 3: Judge AI work
+
+  - J1 (required): An AI proposed adding depends_on, scanning all tasks every
+    minute, and starting any task whose dependencies are COMPLETED. Critique it:
+    - What breaks at scale?
+    - How could two scans start the same task (a race condition)?
+    - Why is "COMPLETED" ambiguous? A PR being open doesn't mean it was merged,
+      and merged doesn't mean accepted.
+    - Which 3 tests would you ask for, and what would you keep or change?
+  - Pick one:
+    - J2: Find every security problem in a tool that builds a URL from model
+      input, uses a shared admin key from .env, stores the user's token in the
+      task record, and logs request headers when a request fails.
+    - J3: An agent says "all 40 tests pass", but everything is mocked. What do
+      you still not know, what would you check, and who should review agent
+      work?
+  - Reflection (5 lines at most): What did you learn along the way that would
+    change one of your earlier answers?
+
+  4. How to submit
+
+  - Three separate replies in the same email thread, one per update, each sent
+    as soon as it's ready. Don't start a new email.
+  - Each reply contains:
+    a. Your answers, in the email body or as an attached doc, markdown file or
+       PDF.
+    b. Your AI chats, unedited, as share links or the prompts and replies pasted
+       in. Claude Code's /export counts. Remove any secrets or personal data
+       first.
+    c. A short "What I verified myself" note. For example: "I opened file X and
+       confirmed Y. The AI said Z, but the code actually does W."
+  - Deadline: Wednesday 9 December, 6:00 PM IST, which is tomorrow. If you need
+    more time, ask them early.
+
+  5. What happens after
+
+  After all three updates, there is a final call (the slot comes in a separate
+  email). The call is about your own answers:
+  - how you read each system
+  - why you chose your designs
+  - what breaks at 100× the load
+  - what you would do if a reviewer pushed back
+  - what you checked yourself and where the AI was wrong
+
+  You have to understand everything you send. If the AI wrote something you
+  can't explain, it will show on the call.
+
+  6. What they're really grading
+
+  - Accuracy: file paths and flows match the real code.
+  - Depth: you read the code, not just the README. Docs can disagree with code,
+    and spotting that scores well.
+  - Design judgment: tradeoffs, failure cases, data changes and tests.
+  - Using AI critically: they want to see where the AI was wrong and that you
+    caught it.
+  - Clear writing: another engineer could act on your notes.
+
+  ---
+
+  Where you already are
+
+  Your /home/ubuntu/takehome folder shows Update 1 is mostly done:
+  - Both repos are cloned, as abca/ and agentic-platform/.
+  - The Update 1 answers are in update1.md, and a PDF version is in
+    Update1_Understand.pdf.
+
+  To finish Update 1:
+  1. Read your answers until you can explain them.
+  2. Open a few of the files they cite and check them yourself.
+  3. Rewrite the "What I verified myself" section so it describes your own
+     checks.
+  4. Export the chat with /export.
+  5. Reply to the email with the PDF and the exported chat attached.
+
+  After that, Updates 2 and 3 are left, and the deadline is tomorrow.
+
+❯ first setup the project just setup the project nothing else then will plan
+  what to do next ok now do it
+
+● I'll set up a fresh workspace in your current folder
+  (/home/ubuntu/takehome/new): both repos cloned, with the agentic platform
+  pinned to the exact commit they asked for. Your older files in
+  /home/ubuntu/takehome stay untouched.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The project is set up in /home/ubuntu/takehome/new, with both repos cloned:
+
+  ┌───────────────────┬─────────────────┬───────────────────────────────────┐
+  │      Folder       │      Repo       │              Version              │
+  ├───────────────────┼─────────────────┼───────────────────────────────────┤
+  │ abca/             │ Background      │ main at 681770d5 (4 Dec 2026)     │
+  │                   │ coding agent    │                                   │
+  ├───────────────────┼─────────────────┼───────────────────────────────────┤
+  │                   │ Agentic         │ Pinned commit d94cc2fe… (4 Nov    │
+  │ agentic-platform/ │ platform        │ 2026), the exact one the email    │
+  │                   │                 │ asked for                         │
+  └───────────────────┴─────────────────┴───────────────────────────────────┘
+
+  I checked both versions after cloning. The agentic platform shows "HEAD (no
+  branch)" because it is pinned to that commit, which is expected. ABCA is at
+  the same commit your existing update1.md cites, so those file and line
+  references still match.
+
+  I didn't install dependencies or build anything. The assignment is about
+  reading the code, and nothing needs to run or be deployed. Your older work in
+  /home/ubuntu/takehome is unchanged.
+
+  Tell me when you want to plan the next steps.
+
+❯ I'm doing a take-home on two repos: abca/ (background coding agents) and
+  agentic-platform/ (pinned at d94cc2f). Read both AGENTS.md files,
+  abca/docs/design/ARCHITECTURE.md and ORCHESTRATOR.md. Give me a short map of
+  each repo: main components and which folder owns each. Don't answer any
+  questions yet.
+
+  Read 4 files, listed 1 directory (ctrl+o to expand)
+  ⎿  Loaded abca/CLAUDE.md
+  ⎿  Loaded agentic-platform/CLAUDE.md
+
+● I've read all four docs. I'll check the folder layout against the real tree,
+  since docs can drift from the code.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Here is a map of each repo, built from the four docs. I checked each folder
+  against the actual file tree, and the drift I found is listed under each repo.
+  I haven't answered any assignment questions.
+
+  ABCA (abca/, main at 681770d5)
+
+  What it is: a background coding-agent platform. A user submits a task, an
+  isolated agent edits the repo, and a pull request comes out. It has a
+  TypeScript control plane (an AWS CDK app) and a Python agent runtime.
+
+  Component: CLI (bgagent)
+  What it does: The user submits, watches, cancels and approves tasks
+  Owning folder: cli/src/ (commands in cli/src/commands/)
+  ────────────────────────────────────────
+  Component: Web console
+  What it does: Operator user interface (React + Cloudscape)
+  Owning folder: web/src/
+  ────────────────────────────────────────
+  Component: Task API / input gateway
+  What it does: REST handlers: create, cancel, approve tasks; webhooks from
+    GitHub, Linear and Jira
+  Owning folder: cdk/src/handlers/ (e.g. create-task.ts, cancel-task.ts,
+    approve-task.ts, *-webhook*.ts)
+  ────────────────────────────────────────
+  Component: Shared handler logic and API types
+  What it does: Admission checks, orchestrator helpers, context hydration,
+    scoreboard, PR outcomes. types.ts is the API contract, copied into the CLI
+    and web types
+  Owning folder: cdk/src/handlers/shared/
+  ────────────────────────────────────────
+  Component: Orchestrator
+  What it does: A Lambda Durable Function that runs admission → pre-flight →
+    hydrate → start session → await completion → finalize
+  Owning folder: cdk/src/handlers/orchestrate-task.ts (+ shared/)
+  ────────────────────────────────────────
+  Component: Reconcilers / background sweeps
+  What it does: Fix stuck tasks, concurrency counter drift, the admission
+    queue, stranded approvals, PR outcomes
+  Owning folder: cdk/src/handlers/reconcile-*.ts, orchestration-reconciler.ts,
+    sweep-pr-outcomes.ts
+  ────────────────────────────────────────
+  Component: Infrastructure
+  What it does: Stacks, constructs, network/DNS firewall, compute backends
+    (AgentCore, ECS, Lambda MicroVM), DynamoDB tables
+  Owning folder: cdk/src/stacks/, cdk/src/constructs/, cdk/src/deployment/
+  ────────────────────────────────────────
+  Component: Repo onboarding (Blueprints)
+  What it does: Per-repo config: compute type, model, turn limits, token,
+    custom steps. Written to the RepoConfig table
+  Owning folder: cdk/src/blueprints/
+  ────────────────────────────────────────
+  Component: Agent runtime
+  What it does: Server entry point, then the pipeline (clone → agent →
+    build/lint → PR), Cedar policy, hooks, memory, progress events, heartbeat
+  Owning folder: agent/src/ (server.py, pipeline.py, runner.py, policy.py,
+    hooks.py, memory.py, progress_writer.py)
+  ────────────────────────────────────────
+  Component: Cross-language contracts
+  What it does: Deployment capabilities, Cedar parity cases, user-agent test
+    vectors
+  Owning folder: contracts/
+  ────────────────────────────────────────
+  Component: Integrations
+  What it does: Jira Forge app (a standalone npm project)
+  Owning folder: integrations/jira-forge-app/
+  ────────────────────────────────────────
+  Component: Docs / ADRs
+  What it does: Design docs (docs/design/ is authoritative), guides, decision
+    records
+  Owning folder: docs/
+  ────────────────────────────────────────
+  Component: Tooling
+  What it does: Monorepo tasks, CI
+  Owning folder: mise.toml, scripts/, .github/workflows/
+
+  State lives in DynamoDB:
+  - Tasks (the source of truth)
+  - TaskEvents (an append-only audit log)
+  - UserConcurrency (per-user counters)
+  - RepoConfig (written by onboarding)
+
+  Docs to check against the code later: ORCHESTRATOR.md describes a system-wide
+  concurrency counter and a "10 tasks/hour" rate limit. The earlier session
+  found neither in the code, so treat those claims as unproven until you check
+  them yourself.
+
+  Agentic Platform (agentic-platform/, pinned d94cc2f)
+
+  What it is: a Python platform for running many agents. Each agent is its own
+  FastAPI microservice, and agents reach models, memory and retrieval only
+  through shared gateway services, not through AWS credentials of their own.
+
+  Component: Agents
+  What it does: One service per agent, layered as server (thin HTTP) →
+    controller (business logic) → agent (framework code)
+  Owning folder: src/agentic_platform/agent/ (agentic_chat/, agentic_rag/,
+    langgraph_chat/, jira_agent/, strands_glue_athena/)
+  ────────────────────────────────────────
+  Component: Gateway services
+  What it does: LLM proxy (LiteLLM), conversation memory, vector retrieval
+  Owning folder: src/agentic_platform/service/ (litellm_gateway/,
+    memory_gateway/, retrieval_gateway/)
+  ────────────────────────────────────────
+  Component: Gateway clients
+  What it does: What agents use to call those services
+  Owning folder: src/agentic_platform/core/client/
+  ────────────────────────────────────────
+  Component: Middleware
+  What it does: JWT auth (Cognito), request context, telemetry, path prefix
+  Owning folder: src/agentic_platform/core/middleware/
+  ────────────────────────────────────────
+  Component: Shared models
+  What it does: AgenticRequest/AgenticResponse, Message, stream events
+  Owning folder: src/agentic_platform/core/models/
+  ────────────────────────────────────────
+  Component: Framework converters
+  What it does: Adapters for Strands, LangChain, PydanticAI and LiteLLM
+  Owning folder: src/agentic_platform/core/converter/
+  ────────────────────────────────────────
+  Component: Other core code
+  What it does: Observability, decorators, DB utilities, context, formatters,
+    shared tools
+  Owning folder:
+  src/agentic_platform/core/{observability,decorator,db,context,formatter,tool}/
+  ────────────────────────────────────────
+  Component: Reusable tools
+  What it does: Calculator, weather, retrieval
+  Owning folder: src/agentic_platform/tool/
+  ────────────────────────────────────────
+  Component: MCP servers
+  What it does: Bedrock Knowledge Base, code graph
+  Owning folder: src/agentic_platform/mcp_server/
+  ────────────────────────────────────────
+  Component: Infrastructure
+  What it does: Terraform modules and stacks
+  Owning folder: infrastructure/
+  ────────────────────────────────────────
+  Component: Kubernetes
+  What it does: Helm charts and per-service values
+  Owning folder: k8s/helm/
+  ────────────────────────────────────────
+  Component: Bootstrap / deploy
+  What it does: CloudFormation bootstrap, build and deploy scripts
+  Owning folder: bootstrap/, deploy/
+  ────────────────────────────────────────
+  Component: Database migrations
+  What it does: Alembic
+  Owning folder: alembic/
+  ────────────────────────────────────────
+  Component: Tests / labs
+  What it does: Unit and integration tests; learning notebooks only
+  Owning folder: tests/, labs/
+  ────────────────────────────────────────
+  Component: Dev loop
+  What it does: make dev, make test, make security
+  Owning folder: Makefile, pyproject.toml, docker-compose.yaml
+
+  Doc drift so far: the AGENTS.md folder tree is slightly out of date. It leaves
+  out mcp_server/code_graph_mcp_server/, core/context/, core/formatter/ and
+  core/middleware/path_middleware.py. These are small omissions, but they show
+  the guide isn't fully current, so check claims against the code.
+
+  Tell me which question you want to start with when you're ready.
+
+❯ Trace bgagent submit --repo X --task "fix the typo in the README" from the
+  CLI to the point the orchestrator is invoked. Start at
+  abca/cli/src/commands/submit.ts and abca/cdk/src/handlers/. List every check
+  that runs before any compute is spent, in order, with file:line for each.
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Now the core, which holds the main admission logic:
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+● Next, the API edge (authorizer, throttling, WAF), the repo lookup, the budget
+  helper and the idempotency block:
+
+  Searched for 1 pattern, listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+● Last few checks: the first WAF rule, whether a "10 tasks/hour" limit exists
+  anywhere, and when the guardrail client is created.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I have everything I need. One quick pass to pin exact line numbers for the
+  edge rules and a few core lines:
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● I traced bgagent submit --repo X --task "fix the typo in the README" from the
+  CLI to the moment the orchestrator is invoked, reading abca/ at 681770d5.
+  Every check below runs before an agent session is started. Paths are relative
+  to abca/.
+
+  Path at a glance
+
+  CLI submit.ts → api-client.ts (Cognito token) → POST /v1/tasks
+    → API Gateway (WAF, throttling, Cognito authorizer)
+    → create-task.ts handler → createTaskCore() in shared/create-task-core.ts
+    → DynamoDB Put (status SUBMITTED) → async Lambda invoke of the orchestrator
+
+  Checks in order
+
+  A. CLI, on the developer's machine
+
+  #: 1
+  Check: At least one of --issue, --task, --pr or --review-pr is given (here
+    --task)
+  Where: submit.ts:120-122 (abca/cli/src/commands/submit.ts#L120-L122)
+  ────────────────────────────────────────
+  #: 2
+  Check: --repo is given, unless --workflow is set
+  Where: submit.ts:130-132 (abca/cli/src/commands/submit.ts#L130-L132)
+  ────────────────────────────────────────
+  #: 3
+  Check: Optional flags are range-checked: --pr/--review-pr/--issue numeric
+    (111-119, 136), --max-turns 1–500 (139-143), --max-budget 0.01–100
+    (144-148), approval timeout, pre-approve scopes (149-188), at most 10
+    attachments (194)
+  Where: submit.ts:111-204 (abca/cli/src/commands/submit.ts#L111-L204)
+  ────────────────────────────────────────
+  #: 4
+  Check: No workflow given and a repo is present, so the CLI explicitly sends
+    workflow_ref = coding/new-task-v1. Otherwise the server would default to
+    the repo-less agent and no PR would be opened.
+  Where: submit.ts:215-226 (abca/cli/src/commands/submit.ts#L215-L226)
+  ────────────────────────────────────────
+  #: 5
+  Check: Auth: a cached Cognito ID token is loaded and refreshed if expired.
+    If there are no credentials, the CLI stops with "Not authenticated".
+  Where: api-client.ts:127-129 (abca/cli/src/api-client.ts#L127-L129),
+    auth.ts:197-216 (abca/cli/src/auth.ts#L197-L216)
+  ────────────────────────────────────────
+  #: 6
+  Check: POST /tasks is sent, with an Idempotency-Key header if the user
+    passed one
+  Where: submit.ts:247 (abca/cli/src/commands/submit.ts#L247),
+    api-client.ts:203-209 (abca/cli/src/api-client.ts#L203-L209)
+
+  B. API edge (API Gateway and WAF, defined in CDK)
+
+  #: 7
+  Check: WAF rules:<br>• AWS common rule set on task paths<br>• common rule
+    set<br>• known bad inputs<br>• RateLimitRule: 1000 requests per IP
+  Where: task-api.ts:510 (abca/cdk/src/constructs/task-api.ts#L510), :551
+    (abca/cdk/src/constructs/task-api.ts#L551), :567-572
+    (abca/cdk/src/constructs/task-api.ts#L567-L572)
+  ────────────────────────────────────────
+  #: 8
+  Check: Stage throttling: 60 requests/s, burst 100
+  Where: task-api.ts:463-464 (abca/cdk/src/constructs/task-api.ts#L463-L464)
+  ────────────────────────────────────────
+  #: 9
+  Check: Cognito User Pools authorizer validates the JWT on POST /tasks
+  Where: task-api.ts:593 (abca/cdk/src/constructs/task-api.ts#L593), route at
+    :934 (abca/cdk/src/constructs/task-api.ts#L934)
+
+  C. Handler: create-task.ts (abca/cdk/src/handlers/create-task.ts)
+
+  #: 10
+  Check: A user ID (claims.sub) is present, else 401
+  Where: create-task.ts:37-40 (abca/cdk/src/handlers/create-task.ts#L37-L40),
+    gateway.ts:51-57 (abca/cdk/src/handlers/shared/gateway.ts#L51-L57)
+  ────────────────────────────────────────
+  #: 11
+  Check: The body is valid JSON, else 400
+  Where: create-task.ts:43-46 (abca/cdk/src/handlers/create-task.ts#L43-L46)
+  ────────────────────────────────────────
+  #: 12
+  Check: Read the idempotency key and Cognito groups (used as team IDs), then
+    call createTaskCore
+  Where: create-task.ts:49-58 (abca/cdk/src/handlers/create-task.ts#L49-L58)
+
+  D. Core: create-task-core.ts
+  (abca/cdk/src/handlers/shared/create-task-core.ts)
+
+  #: 13
+  Check: workflow_ref format is valid
+  Where: :151-153 (abca/cdk/src/handlers/shared/create-task-core.ts#L151-L153)
+  ────────────────────────────────────────
+  #: 14
+  Check: Workflow resolves to a known ID and version
+  Where: :159-169 (abca/cdk/src/handlers/shared/create-task-core.ts#L159-L169)
+  ────────────────────────────────────────
+  #: 15
+  Check: The workflow's pinned model is on the platform allow-list
+  Where: :176-180 (abca/cdk/src/handlers/shared/create-task-core.ts#L176-L180)
+  ────────────────────────────────────────
+  #: 16
+  Check: A repo is required by this workflow, and it has the form owner/repo
+  Where: :185-190 (abca/cdk/src/handlers/shared/create-task-core.ts#L185-L190)
+  ────────────────────────────────────────
+  #: 17
+  Check: Repo onboarded: one DynamoDB GetItem on the RepoTable; the record
+    must have status === 'active', else 422 REPO_NOT_ONBOARDED
+  Where: :203-207
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L203-L207),
+    repo-config.ts:157-185
+    (abca/cdk/src/handlers/shared/repo-config.ts#L157-L185)
+  ────────────────────────────────────────
+  #: 18
+  Check: The Blueprint's approval_gate_cap is an integer within bounds, else
+    503
+  Where: :208-247 (abca/cdk/src/handlers/shared/create-task-core.ts#L208-L247)
+  ────────────────────────────────────────
+  #: 19
+  Check: task_description is a string, and the workflow's required inputs are
+    present
+  Where: :257-263 (abca/cdk/src/handlers/shared/create-task-core.ts#L257-L263)
+  ────────────────────────────────────────
+  #: 20
+  Check: No pr_number on a non-PR workflow; issue_number is a positive integer
+  Where: :266-283 (abca/cdk/src/handlers/shared/create-task-core.ts#L266-L283)
+  ────────────────────────────────────────
+  #: 21
+  Check: Description length is at most the maximum
+  Where: :285-287 (abca/cdk/src/handlers/shared/create-task-core.ts#L285-L287)
+  ────────────────────────────────────────
+  #: 22
+  Check: max_turns 1–500, max_budget_usd 0.01–100, trace is a boolean
+  Where: :289-310 (abca/cdk/src/handlers/shared/create-task-core.ts#L289-L310)
+  ────────────────────────────────────────
+  #: 23
+  Check: Attachments are valid, and an S3 bucket exists if any are sent
+  Where: :313-328 (abca/cdk/src/handlers/shared/create-task-core.ts#L313-L328)
+  ────────────────────────────────────────
+  #: 24
+  Check: Approval timeout, MicroVM sleep setting and initial_approvals scopes
+    are valid
+  Where: :330-394 (abca/cdk/src/handlers/shared/create-task-core.ts#L330-L394)
+  ────────────────────────────────────────
+  #: 25
+  Check: Idempotency: query IdempotencyIndex.<br>• Same user: the existing
+    task is returned (a replay, with no new write and no new invoke).<br>•
+    Different user: 409.
+  Where: :400-456 (abca/cdk/src/handlers/shared/create-task-core.ts#L400-L456)
+  ────────────────────────────────────────
+  #: 26
+  Check: Monthly budget: user and team hard-stop check.<br>• If the check
+    itself errors, the request is rejected (fail-closed).<br>• Over budget:
+    blocked.
+  Where: :462-517
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L462-L517),
+    budgets.ts:404-475 (abca/cdk/src/handlers/shared/budgets.ts#L404-L475)
+  ────────────────────────────────────────
+  #: 27
+  Check: Bedrock Guardrail screen on the task description.<br>• Guardrail
+    intervenes: 400.<br>• Guardrail call errors: 503 (fail-closed).
+  Where: :521-543 (abca/cdk/src/handlers/shared/create-task-core.ts#L521-L543)
+  ────────────────────────────────────────
+  #: 28
+  Check: Attachment screening and the total-size cap (they don't apply to this
+    command, which has no attachments)
+  Where: :551-760 (abca/cdk/src/handlers/shared/create-task-core.ts#L551-L760)
+  ────────────────────────────────────────
+  #: 29
+  Check: Persist the task with status SUBMITTED. The write is conditional
+    (attribute_not_exists(task_id)).
+  Where: :828-832 (abca/cdk/src/handlers/shared/create-task-core.ts#L828-L832)
+  ────────────────────────────────────────
+  #: 30
+  Check: Write the task_created event (best-effort)
+  Where: :836-856 (abca/cdk/src/handlers/shared/create-task-core.ts#L836-L856)
+  ────────────────────────────────────────
+  #: →
+  Check: Orchestrator invoked: async Lambda invoke (InvocationType: 'Event')
+    with payload {task_id}
+  Where: :877-896 (abca/cdk/src/handlers/shared/create-task-core.ts#L877-L896)
+
+  The ordering is deliberate:
+  - Steps 13–24 are free in-memory checks, except one DynamoDB read at step 17.
+  - Idempotency (25) runs before the budget check, so a valid replay still
+    succeeds after the budget is used up.
+  - The budget check (26) runs before the guardrail (27), so a blocked user
+    never costs a Bedrock call.
+
+  Not in this path: they run after the orchestrator is invoked
+
+  - Per-user concurrency (cap 10, queue instead of fail) and GitHub pre-flight
+    both happen inside the orchestrator, before an agent session starts. They
+    aren't part of the API-side checks above.
+
+  Doc-vs-code and risk notes worth raising
+
+  1. No "10 tasks/hour per user" limit. ORCHESTRATOR.md says this limit rejects
+     at submit time. Nothing in the create path enforces it; the only rate
+     limits are the WAF 1000/IP rule and the 60 requests/s stage throttle. A
+     grep of cdk/src/handlers found per-minute limits only on get-pending.ts and
+     nudge-task.ts.
+  2. Two gates fail open when configuration is missing, even though the docs say
+     they fail closed:
+     - The onboarding gate is skipped if REPO_TABLE_NAME is unset
+       (repo-config.ts:159-162
+       (abca/cdk/src/handlers/shared/repo-config.ts#L159-L162)).
+     - The guardrail is skipped if GUARDRAIL_ID or GUARDRAIL_VERSION is unset,
+       because bedrockClient is undefined (:106-113
+       (abca/cdk/src/handlers/shared/create-task-core.ts#L106-L113), :521
+       (abca/cdk/src/handlers/shared/create-task-core.ts#L521)).
+     - Only an outage while configured is fail-closed.
+  3. A failed orchestrator invoke is swallowed. The task is already written as
+     SUBMITTED, the error is only logged (:890-895
+     (abca/cdk/src/handlers/shared/create-task-core.ts#L890-L895)), and the user
+     still gets a 201. Recovery depends on a reconciler;
+     reconcile-stranded-tasks.ts is the likely one, but I haven't checked it
+     yet.
+  4. The budget check reads spend recorded so far and reserves nothing, so tasks
+     submitted at the same time can all pass and together exceed the limit. I
+     traced this to checkBudgetAdmission, but I haven't checked where spend is
+     written.
+
+  Good spots to check yourself for your "What I verified myself" note: steps 17,
+  25–27 and the invoke at 877–896 in create-task-core.ts. Then grep for the
+  10/hour limit to confirm note 1.
+
+❯ Continue from the orchestrator invoke to the PR being opened. Cover
+  orchestrate-task.ts and agent/src/pipeline.py stage by stage with file:line.
+  Where is task state stored, and what exactly happens if (a) the agent process
+  dies, (b) the orchestrator Lambda dies, (c) a task gets stuck?
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+● Now the helpers in shared/orchestrator.ts: admission, hydration, polling with
+  heartbeat, finalize, and failTask.
+
+  Searched for 1 pattern, listed 1 directory, ran 4 shell commands (ctrl+o to expand)
+
+● Notable: the orchestrator's finalize step doesn't inspect GitHub. It accepts
+  whatever terminal status the agent wrote. Next, the HYDRATING and RUNNING
+  transitions and the start-session dispatch:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the agent side: server.py entry, the heartbeat thread, and pipeline.py
+  stages.
+
+  Searched for 1 pattern, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Last part: the agent's conditional writes, and the reconcilers for stuck
+  tasks.
+
+  Ran 2 shell commands (ctrl+o to expand)
+● Both *orchestration* reconcilers handle multi-task dependency graphs, relevant
+  for E1. I'm checking what the stranded-task reconciler does to a task and
+  reviewing the durable-execution settings. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● I'll confirm what setup_repo and ensure_pr actually do, then write this up.
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+● I traced the path from the orchestrator invoke to the opened pull request, at
+  abca/ 681770d5. All line numbers below come from reading the code, not the
+  docs. One thing changes the picture of what "done" means: the agent decides
+  the outcome, and the orchestrator only records it.
+
+  Part 1: Orchestrator — orchestrate-task.ts
+  (abca/cdk/src/handlers/orchestrate-task.ts)
+
+  It is a Lambda Durable Function (withDurableExecution, :592
+  (abca/cdk/src/handlers/orchestrate-task.ts#L592)). Each context.step is
+  checkpointed, so a completed step is not re-run on replay.
+
+  #: 1
+  Durable step: load-task
+  What it does: Reads the task row
+  Where: :88-90 (abca/cdk/src/handlers/orchestrate-task.ts#L88-L90)
+  ────────────────────────────────────────
+  #: 2
+  Durable step: load-blueprint
+  What it does: Loads the per-repo Blueprint config; fails the task if that
+    errors
+  Where: :99-107 (abca/cdk/src/handlers/orchestrate-task.ts#L99-L107),
+    orchestrator.ts:381 (abca/cdk/src/handlers/shared/orchestrator.ts#L381)
+  ────────────────────────────────────────
+  #: 3
+  Durable step: admission-control
+  What it does: Re-reads the status (exits if a cancel already made it
+    terminal). Then does a conditional increment of
+    UserConcurrency.active_count < max (deployed max is 10). At the cap:
+    SUBMITTED → QUEUED and the execution exits. The queue-pickup Lambda
+    re-invokes it later.
+  Where: :112-150 (abca/cdk/src/handlers/orchestrate-task.ts#L112-L150),
+    orchestrator.ts:191-212
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L191-L212),
+    task-orchestrator.ts:421
+    (abca/cdk/src/constructs/task-orchestrator.ts#L421)
+  ────────────────────────────────────────
+  #: 4
+  Durable step: pre-flight
+  What it does: Checks GitHub reachability and token permissions; fails fast
+    with a preflight_failed event. Runs before hydration.
+  Where: :156-186 (abca/cdk/src/handlers/orchestrate-task.ts#L156-L186)
+  ────────────────────────────────────────
+  #: 5
+  Durable step: hydrate-context
+  What it does: SUBMITTED → HYDRATING. Fetches the issue, memory and
+    attachments, runs the guardrail screen, and builds the prompt payload.
+  Where: :191-200 (abca/cdk/src/handlers/orchestrate-task.ts#L191-L200),
+    transition at orchestrator.ts:579
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L579)
+  ────────────────────────────────────────
+  #: 6
+  Durable step: start-session
+  What it does: Re-checks for a terminal status, then resolves the compute
+    strategy (AgentCore, ECS or MicroVM, in shared/strategies/) and starts the
+    session, retrying once on a transient error. Then HYDRATING → RUNNING with
+    session_id and compute_metadata. It skips the transition if a replay finds
+    the session already registered.
+  Where: :203-398 (abca/cdk/src/handlers/orchestrate-task.ts#L203-L398),
+    transition at :268 (abca/cdk/src/handlers/orchestrate-task.ts#L268)
+  ────────────────────────────────────────
+  #: 7
+  Durable step: await-agent-completion
+  What it does: waitForCondition: every 30s, a DynamoDB GetItem of status,
+    session_id, started_at, agent_heartbeat_at. It stops when the status is
+    terminal, the session is unhealthy, or after 1020 polls (about 8.5h). The
+    function is suspended between polls, so waiting costs no compute.
+  Where: :469-560 (abca/cdk/src/handlers/orchestrate-task.ts#L469-L560), poll
+    at orchestrator.ts:957-1027
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L957-L1027), constants at
+    :78-82 (abca/cdk/src/handlers/orchestrate-task.ts#L78-L82)
+  ────────────────────────────────────────
+  #: 8
+  Durable step: finalize
+  What it does: finalizeTask, described below. Also stops a MicroVM and
+    deletes the S3 payload.
+  Where: :562-589 (abca/cdk/src/handlers/orchestrate-task.ts#L562-L589),
+    orchestrator.ts:1036 (abca/cdk/src/handlers/shared/orchestrator.ts#L1036)
+
+  What finalizeTask does:
+  - The agent already wrote a terminal status: stamp the TTL, write a fallback
+    memory episode if the agent didn't write one, emit task_<status>, and
+    decrement concurrency (orchestrator.ts:1163-1226
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L1163-L1226)).
+  - Heartbeat lost: RUNNING → FAILED (:1119-1158
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L1119-L1158)).
+  - Poll window ran out: TIMED_OUT, or FAILED if the task was awaiting approval
+    (:1228-1258 (abca/cdk/src/handlers/shared/orchestrator.ts#L1228-L1258)).
+
+  Every path releases the concurrency slot exactly once.
+
+  Part 2: Agent — server.py to pipeline.py (abca/agent/src/pipeline.py)
+
+  #: 0
+  Stage: POST /invocations accepts the payload and spawns a background thread,
+    so /ping keeps answering while the task runs
+  Where: server.py:748 (abca/agent/src/server.py#L748), :719-745
+    (abca/agent/src/server.py#L719-L745)
+  ────────────────────────────────────────
+  #: 0b
+  Stage: Heartbeat thread: writes agent_heartbeat_at every 45s, conditional on
+    status = RUNNING
+  Where: server.py:226-245 (abca/agent/src/server.py#L226-L245), :435-444
+    (abca/agent/src/server.py#L435-L444), task_state.py:90-101
+    (abca/agent/src/task_state.py#L90-L101)
+  ────────────────────────────────────────
+  #: 1
+  Stage: run_task builds the config, then calls write_running and
+    write_heartbeat
+  Where: pipeline.py:1060 (abca/agent/src/pipeline.py#L1060), :1193-1194
+    (abca/agent/src/pipeline.py#L1193-L1194)
+  ────────────────────────────────────────
+  #: 2
+  Stage: setup_repo: clone, create the branch bgagent/{task_id}/…, push
+    dry-run preflight, baseline build
+  Where: pipeline.py:1402 (abca/agent/src/pipeline.py#L1402), repo.py:664
+    (abca/agent/src/repo.py#L664)
+  ────────────────────────────────────────
+  #: 3
+  Stage: Agentic step: _execute_agent_step dispatches run_agent, which runs
+    ClaudeSDKClient with max_turns and max_budget_usd (the per-task turn and
+    cost limits are enforced here). Cedar policy hooks gate each tool call.
+  Where: pipeline.py:1485 (abca/agent/src/pipeline.py#L1485), :312-368
+    (abca/agent/src/pipeline.py#L312-L368), runner.py:491
+    (abca/agent/src/runner.py#L491), :600-603
+    (abca/agent/src/runner.py#L600-L603)
+  ────────────────────────────────────────
+  #: 4
+  Stage: Cancel check: stops if the user cancelled during the agent run
+  Where: pipeline.py:1513 (abca/agent/src/pipeline.py#L1513)
+  ────────────────────────────────────────
+  #: 5
+  Stage: ensure_committed: safety-net commit of anything the agent left
+    uncommitted
+  Where: pipeline.py:1647 (abca/agent/src/pipeline.py#L1647),
+    post_hooks.py:280 (abca/agent/src/post_hooks.py#L280)
+  ────────────────────────────────────────
+  #: 6
+  Stage: verify_build / verify_lint
+  Where: pipeline.py:1652 (abca/agent/src/pipeline.py#L1652), :1709
+    (abca/agent/src/pipeline.py#L1709)
+  ────────────────────────────────────────
+  #: 7
+  Stage: ensure_pr, the PR is opened: with the create strategy, it pushes and
+    creates the PR if the agent didn't already open one with gh pr create. It
+    also corrects a PR base the model chose wrongly.
+  Where: pipeline.py:1711 (abca/agent/src/pipeline.py#L1711),
+    post_hooks.py:658 (abca/agent/src/post_hooks.py#L658), :609-625
+    (abca/agent/src/post_hooks.py#L609-L625)
+  ────────────────────────────────────────
+  #: 8
+  Stage: The outcome is decided here, in the agent:
+    _resolve_overall_task_status, then a delivery gate (claimed success with
+    no new commits becomes FAILED)
+  Where: pipeline.py:1760 (abca/agent/src/pipeline.py#L1760), :699
+    (abca/agent/src/pipeline.py#L699), :1780
+    (abca/agent/src/pipeline.py#L1780), :849-918
+    (abca/agent/src/pipeline.py#L849-L918)
+  ────────────────────────────────────────
+  #: 9
+  Stage: Write the memory episode and repo learnings
+  Where: pipeline.py:1806 (abca/agent/src/pipeline.py#L1806), :981-1030
+    (abca/agent/src/pipeline.py#L981-L1030)
+  ────────────────────────────────────────
+  #: 10
+  Stage: write_terminal(COMPLETED/FAILED), conditional on status in RUNNING,
+    HYDRATING, FINALIZING or AWAITING_APPROVAL, so the agent can't overwrite a
+    CANCELLED
+  Where: pipeline.py:1943 (abca/agent/src/pipeline.py#L1943),
+    task_state.py:221 (abca/agent/src/task_state.py#L221), :340
+    (abca/agent/src/task_state.py#L340)
+  ────────────────────────────────────────
+  #: 11
+  Stage: Outer except: any crash inside Python writes FAILED with the crash
+    details
+  Where: pipeline.py:1947-1982 (abca/agent/src/pipeline.py#L1947-L1982)
+
+  The orchestrator's next poll sees the terminal status, and finalize records
+  it.
+
+  Where task state is stored
+
+  Store: DynamoDB Tasks table (the source of truth)
+  Holds: Status, session_id, compute_metadata, agent_heartbeat_at, pr_url,
+    cost and duration. Every status change is a conditional update (#status =
+    :fromStatus, checked against an allowed-transitions table) at
+    orchestrator.ts:221-286
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L221-L286).
+  ────────────────────────────────────────
+  Store: TaskEvents
+  Holds: Append-only audit log
+  ────────────────────────────────────────
+  Store: UserConcurrency
+  Holds: active_count per user
+  ────────────────────────────────────────
+  Store: Durable-execution checkpoints
+  Holds: Managed by Lambda: 9h execution timeout, 14 days retention
+    (task-orchestrator.ts:38-41
+    (abca/cdk/src/constructs/task-orchestrator.ts#L38-L41), :456-458
+    (abca/cdk/src/constructs/task-orchestrator.ts#L456-L458))
+  ────────────────────────────────────────
+  Store: The git branch on GitHub
+  Holds: The only work that survives an agent death
+
+  Failure cases
+
+  (a) The agent process dies
+
+  - AgentCore or MicroVM: the heartbeat stops.
+    - evaluateAgentHeartbeat marks the session unhealthy if it is more than 120s
+      past the RUNNING start and the heartbeat is older than 240s. If no
+      heartbeat was ever written, it waits 360s instead
+      (agent-heartbeat.ts:23-36
+      (abca/cdk/src/handlers/shared/agent-heartbeat.ts#L23-L36)).
+    - The next poll ends the wait, and finalize runs RUNNING → FAILED ("no
+      recent heartbeat") and releases the slot.
+    - So detection takes about 4–6 minutes.
+  - ECS: heartbeat checking is deliberately off. The ECS boot path bypasses
+    server.py, so the heartbeat thread never starts (orchestrator.ts:102-134
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L102-L134)). Detection relies
+    on ECS DescribeTasks instead (orchestrate-task.ts:488-533
+    (abca/cdk/src/handlers/orchestrate-task.ts#L488-L533)):
+    - container failed: immediate FAILED
+    - container exited but no terminal write: FAILED after 5 completed polls
+    - DescribeTasks itself failing: FAILED after 3 errors in a row
+    - a hung but alive container waits the full ~8.5h, then TIMED_OUT
+  - In every case the work is not resumed. Commits already pushed stay on
+    GitHub, but the task is still FAILED, because finalize never checks GitHub
+    (see doc mismatch 2 below).
+
+  (b) The orchestrator Lambda dies
+
+  - Mid-step: durable execution replays from the last checkpoint, and completed
+    steps return their saved results. The steps protect themselves on replay:
+    they re-read the status at :115
+    (abca/cdk/src/handlers/orchestrate-task.ts#L115), :158
+    (abca/cdk/src/handlers/orchestrate-task.ts#L158) and :220-225
+    (abca/cdk/src/handlers/orchestrate-task.ts#L220-L225), and start-session
+    checks whether the session is already registered.
+  - A gap I found: the increment in admission-control is not idempotent. If the
+    Lambda dies after the increment but before the checkpoint, the replay
+    increments again. The concurrency reconciler corrects that drift every 15
+    minutes.
+  - The async invoke never lands, or the execution fails for good:
+    - The task sits in SUBMITTED or HYDRATING.
+    - The stranded-task reconciler runs every 5 minutes and fails tasks older
+      than 1200s (20 minutes) (reconcile-stranded-tasks.ts:19-38
+      (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L19-L38), :43-44
+      (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L43-L44),
+      stranded-task-reconciler.ts:46
+      (abca/cdk/src/constructs/stranded-task-reconciler.ts#L46)).
+    - A CloudWatch alarm fires at 3 orchestrator errors
+      (task-orchestrator.ts:838-844
+      (abca/cdk/src/constructs/task-orchestrator.ts#L838-L844)).
+  - The orchestrator dies while the agent is RUNNING: the agent still writes its
+    own terminal status, but nothing runs finalize. The slot leaks until the
+    concurrency reconciler fixes it, and there are no completion events or
+    fallback memory.
+
+  (c) A task gets stuck
+
+  ┌───────────────────┬──────────────────────────────────────────────────────┐
+  │     Stuck in      │                   What catches it                    │
+  ├───────────────────┼──────────────────────────────────────────────────────┤
+  │ SUBMITTED /       │ Stranded reconciler: FAILED after 20 min, then       │
+  │ HYDRATING         │ releases the slot                                    │
+  ├───────────────────┼──────────────────────────────────────────────────────┤
+  │                   │ Same reconciler: FAILED after 7200s (2h) (:59-60     │
+  │ AWAITING_APPROVAL │ (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L │
+  │                   │ 59-L60))                                             │
+  ├───────────────────┼──────────────────────────────────────────────────────┤
+  │                   │ Admission-queue reconciler: FAILED after 24h         │
+  │ QUEUED            │ (reconcile-admission-queue.ts:81 (abca/cdk/src/handl │
+  │                   │ ers/reconcile-admission-queue.ts#L81))               │
+  ├───────────────────┼──────────────────────────────────────────────────────┤
+  │                   │ Heartbeat check (AgentCore/MicroVM), or the poll     │
+  │ RUNNING           │ window running out after ~8.5h (TIMED_OUT); the 9h   │
+  │                   │ durable timeout backs that up                        │
+  ├───────────────────┼──────────────────────────────────────────────────────┤
+  │ Counter drift     │ Concurrency reconciler every 15 min                  │
+  └───────────────────┴──────────────────────────────────────────────────────┘
+
+  Doc-vs-code mismatches to raise
+
+  1. Polling target. ORCHESTRATOR.md's sequence diagram shows the orchestrator
+     calling invoke_agent_runtime every 30s. The code polls the DynamoDB task
+     row instead (pollTaskStatus).
+  2. No GitHub fallback. The doc describes a GitHub fallback in finalization
+     ("Branch exists? PR exists?") and an outcome table. Neither exists in
+     finalizeTask: orchestrator.ts only uses GitHub for hydration tokens. The
+     outcome is decided in the agent (pipeline.py:699
+     (abca/agent/src/pipeline.py#L699), :849 (abca/agent/src/pipeline.py#L849)),
+     and the orchestrator trusts whatever terminal status gets written. So an
+     agent that dies after opening the PR is still recorded FAILED.
+  3. Stuck tasks are never resumed. The doc says the stuck-task scanner "either
+     resumes or fails them". The code only fails them.
+  4. Possible over-release of a slot. The stranded reconciler always decrements
+     concurrency, including for SUBMITTED tasks (:292-317
+     (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L292-L317)). A SUBMITTED
+     task whose invoke never landed never took a slot, so this can free someone
+     else's slot until the 15-minute reconciler corrects it. A SUBMITTED task
+     that crashed after admission did take one, and the reconciler can't tell
+     the two apart.
+
+  Worth noting for E1 (dependencies)
+
+  ABCA already has multi-task orchestrations:
+  - orchestration-reconciler.ts
+  - reconcile-stranded-orchestrations.ts
+  - an Orchestration table
+  - stacked children whose base_branch is the predecessor's branch
+    (post_hooks.py:609-625 (abca/agent/src/post_hooks.py#L609-L625))
+
+  That is a strong starting point for E1.
+
+  Good spots to check yourself:
+  - finalizeTask at orchestrator.ts:1163
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L1163), to confirm there is no
+    GitHub check (mismatch 2).
+  - agent-heartbeat.ts:23-36
+    (abca/cdk/src/handlers/shared/agent-heartbeat.ts#L23-L36), for the
+    thresholds.
+  - heartbeatLivenessApplies at orchestrator.ts:125-137
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L125-L137), for the ECS
+    exception.
+
+❯ List every limit (rate, budget, per-task, concurrency, duration, tool policy,
+  network isolation) and the file:line where each is enforced in code. Then
+  compare against ORCHESTRATOR.md: is every limit the docs describe actually
+  implemented? Search the code to prove it, and don't trust the docs.
+
+● I'll collect the limits I haven't pinned yet: tool policy, network isolation,
+  duration and hydration timeouts, and the system-wide concurrency check.
+
+  Searched for 1 pattern, listed 2 directories, ran 3 shell commands (ctrl+o to expand)
+
+● Remaining doc claims to check: the 2-minute hydration timeout, the 100K-token
+  prompt budget, the max-turns default, step retry/backoff, and
+  DLQ/system-concurrency existence.
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+● Last check: where monthly spend is recorded. That decides whether the budget
+  can be overspent.
+
+  Searched for 3 patterns, ran 2 shell commands (ctrl+o to expand)
+
+● I listed every limit in the code and compared each against ORCHESTRATOR.md.
+  Every row comes from a grep or a file read at abca/ 681770d5.
+
+  Short answer: most limits are real, but several documented limits don't exist
+  in the code, and two exist with very different values. The budget limits also
+  have gaps the docs don't mention.
+
+  Part 1: Every limit and where the code enforces it
+
+  Rate
+
+  ┌─────────────┬─────────────┬──────────────────────────────────────────────┐
+  │    Limit    │    Value    │                 Enforced at                  │
+  ├─────────────┼─────────────┼──────────────────────────────────────────────┤
+  │ API Gateway │ 60          │ task-api.ts:463-464 (abca/cdk/src/constructs │
+  │  stage      │ requests/s, │ /task-api.ts#L463-L464)                      │
+  │ throttle    │  burst 100  │                                              │
+  ├─────────────┼─────────────┼──────────────────────────────────────────────┤
+  │ WAF         │ 1000        │ task-api.ts:567-572 (abca/cdk/src/constructs │
+  │ rate-based  │ requests    │ /task-api.ts#L567-L572)                      │
+  │ rule        │ per IP      │                                              │
+  ├─────────────┼─────────────┼──────────────────────────────────────────────┤
+  │ Per-user    │             │                                              │
+  │ task-submit │ none found  │ —                                            │
+  │  rate       │             │                                              │
+  └─────────────┴─────────────┴──────────────────────────────────────────────┘
+
+  Budget
+
+  Limit: Monthly hard stop, per user and team
+  Value: Blocks at or above the "exceeded" percent; fails closed if the check
+    errors
+  Enforced at: create-task-core.ts:462-517
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L462-L517),
+    budgets.ts:404-475 (abca/cdk/src/handlers/shared/budgets.ts#L404-L475)
+  ────────────────────────────────────────
+  Limit: How spend is counted
+  Value: Added only when a task reaches a terminal status with cost_usd > 0 (a
+    stream from the Tasks table)
+  Enforced at: budget-rollup.ts:65-73
+    (abca/cdk/src/handlers/budget-rollup.ts#L65-L73), :166
+    (abca/cdk/src/handlers/budget-rollup.ts#L166)
+  ────────────────────────────────────────
+  Limit: Where it is checked
+  Value: Only at submit. The only caller is create-task-core.ts:464. Not
+    re-checked when a QUEUED task is admitted, which can be up to 24h later.
+  Enforced at: grep for checkBudgetAdmission
+
+  Per-task
+
+  Limit: Max turns
+  Value: Allowed range 1–500; default 100; the task value overrides the
+    Blueprint, which overrides the platform
+  Enforced at: Checked at create-task-core.ts:289
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L289). Default set at
+    validation.ts:34 (abca/cdk/src/handlers/shared/validation.ts#L34) and
+    orchestrator.ts:855 (abca/cdk/src/handlers/shared/orchestrator.ts#L855).
+    Passed to the SDK at runner.py:600 (abca/agent/src/runner.py#L600).
+  ────────────────────────────────────────
+  Limit: Max cost per task
+  Value: Allowed range 0.01–100. No default: if neither the task nor the
+    Blueprint sets it, the agent receives None, meaning no dollar cap.
+  Enforced at: Checked at create-task-core.ts:298
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L298). Default lookup at
+    orchestrator.ts:669 (abca/cdk/src/handlers/shared/orchestrator.ts#L669)
+    and :856 (abca/cdk/src/handlers/shared/orchestrator.ts#L856). SDK at
+    runner.py:603 (abca/agent/src/runner.py#L603). Agent default at
+    config.py:692 (abca/agent/src/config.py#L692).
+  ────────────────────────────────────────
+  Limit: Prompt size
+  Value: 100K tokens, estimated at 4 characters per token; trims the oldest
+    comments
+  Enforced at: context-hydration.ts:132
+    (abca/cdk/src/handlers/shared/context-hydration.ts#L132), :1384-1397
+    (abca/cdk/src/handlers/shared/context-hydration.ts#L1384-L1397)
+  ────────────────────────────────────────
+  Limit: Approval-gate cap
+  Value: Default 50; the Blueprint can override; fixed at submit
+  Enforced at: Captured at create-task-core.ts:208-247
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L208-L247), enforced at
+    hooks.py:736 (abca/agent/src/hooks.py#L736)
+  ────────────────────────────────────────
+  Limit: Loop guard
+  Value: Steers the agent after 3 repeated failing calls, or 5 failures in a
+    6-call window. Advisory only; it never kills the task.
+  Enforced at: stuck_guard.py:61-74 (abca/agent/src/stuck_guard.py#L61-L74)
+  ────────────────────────────────────────
+  Limit: Input sizes
+  Value: Description length, at most 10 attachments, a total-size cap
+  Enforced at: create-task-core.ts:285
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L285), :313
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L313), :736-750
+    (abca/cdk/src/handlers/shared/create-task-core.ts#L736-L750)
+
+  Concurrency
+
+  Limit: Per user
+  Value: 10 in deployment (the code fallback is 3); a conditional atomic
+    increment; at the cap the task is queued, not failed
+  Enforced at: orchestrator.ts:191-212
+    (abca/cdk/src/handlers/shared/orchestrator.ts#L191-L212), configured at
+    task-orchestrator.ts:421
+    (abca/cdk/src/constructs/task-orchestrator.ts#L421) and :471
+    (abca/cdk/src/constructs/task-orchestrator.ts#L471)
+  ────────────────────────────────────────
+  Limit: Drift correction
+  Value: Concurrency reconciler every 15 min
+  Enforced at: concurrency-reconciler.ts:94
+    (abca/cdk/src/constructs/concurrency-reconciler.ts#L94)
+  ────────────────────────────────────────
+  Limit: System-wide
+  Value: none found
+  Enforced at: —
+
+  Duration
+
+  Limit: AgentCore session
+  Value: Max lifetime 8h; idle timeout also 8h
+  Enforced at: agent.ts:165 (abca/cdk/src/stacks/agent.ts#L165), :862-863
+    (abca/cdk/src/stacks/agent.ts#L862-L863)
+  ────────────────────────────────────────
+  Limit: Lambda MicroVM
+  Value: maximumDurationInSeconds (8h)
+  Enforced at: lambda-microvm-strategy.ts:724
+    (abca/cdk/src/handlers/shared/strategies/lambda-microvm-strategy.ts#L724)
+  ────────────────────────────────────────
+  Limit: ECS
+  Value: No limit on the container itself; bounded only by the orchestrator's
+    poll window
+  Enforced at: —
+  ────────────────────────────────────────
+  Limit: Orchestrator poll window
+  Value: 1020 polls × 30s ≈ 8.5h, then TIMED_OUT
+  Enforced at: orchestrate-task.ts:78-82
+    (abca/cdk/src/handlers/orchestrate-task.ts#L78-L82), :550
+    (abca/cdk/src/handlers/orchestrate-task.ts#L550)
+  ────────────────────────────────────────
+  Limit: Durable execution
+  Value: 9h timeout
+  Enforced at: task-orchestrator.ts:38
+    (abca/cdk/src/constructs/task-orchestrator.ts#L38), :457
+    (abca/cdk/src/constructs/task-orchestrator.ts#L457)
+  ────────────────────────────────────────
+  Limit: Heartbeat
+  Value: 120s grace, 240s stale (AgentCore and MicroVM only)
+  Enforced at: agent-heartbeat.ts:23-36
+    (abca/cdk/src/handlers/shared/agent-heartbeat.ts#L23-L36)
+  ────────────────────────────────────────
+  Limit: Stranded tasks
+  Value: SUBMITTED/HYDRATING fail after 20 min; AWAITING_APPROVAL after 2h;
+    QUEUED after 24h
+  Enforced at: reconcile-stranded-tasks.ts:43-60
+    (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L43-L60),
+    reconcile-admission-queue.ts:81
+    (abca/cdk/src/handlers/reconcile-admission-queue.ts#L81)
+  ────────────────────────────────────────
+  Limit: GitHub calls during hydration
+  Value: 30s per call
+  Enforced at: context-hydration.ts:133
+    (abca/cdk/src/handlers/shared/context-hydration.ts#L133)
+  ────────────────────────────────────────
+  Limit: One orchestrator invocation
+  Value: 60s Lambda timeout
+  Enforced at: task-orchestrator.ts:50
+    (abca/cdk/src/constructs/task-orchestrator.ts#L50)
+
+  Tool policy (Cedar, inside the agent)
+
+  Limit: Every tool call is evaluated in the PreToolUse hook; if the engine
+    errors, the call is denied (fail-closed)
+  Enforced at: hooks.py:641 (abca/agent/src/hooks.py#L641), :668-685
+    (abca/agent/src/hooks.py#L668-L685), policy.py:1101
+    (abca/agent/src/policy.py#L1101)
+  ────────────────────────────────────────
+  Limit: Hard deny (never allowed): rm_slash, write_git_internals,
+    write_git_internals_nested, drop_table, writes and edits when the task is
+    read-only
+  Enforced at: hard_deny.cedar (abca/agent/policies/hard_deny.cedar) lines
+    22–64
+  ────────────────────────────────────────
+  Limit: Soft deny (a human must approve): force_push_any, force_push_main,
+    push_to_protected_branch, write_env_files, write_credentials
+  Enforced at: soft_deny.cedar (abca/agent/policies/soft_deny.cedar) lines
+    39–98
+
+  Network isolation
+
+  Limit: Private subnets; 1 NAT gateway by default
+  Enforced at: agent-vpc.ts:162 (abca/cdk/src/constructs/agent-vpc.ts#L162),
+    :188 (abca/cdk/src/constructs/agent-vpc.ts#L188)
+  ────────────────────────────────────────
+  Limit: Security group: no outbound by default, then HTTPS (443) to any IPv4
+    address
+  Enforced at: agent-vpc.ts:217-227
+    (abca/cdk/src/constructs/agent-vpc.ts#L217-L227)
+  ────────────────────────────────────────
+  Limit: VPC endpoints for S3, DynamoDB, ECR and others
+  Enforced at: agent-vpc.ts:231-240
+    (abca/cdk/src/constructs/agent-vpc.ts#L231-L240)
+  ────────────────────────────────────────
+  Limit: DNS firewall: allowlist rules, then a catch-all rule that is ALERT in
+    observation mode and BLOCK otherwise
+  Enforced at: dns-firewall.ts:102
+    (abca/cdk/src/constructs/dns-firewall.ts#L102), :134-150
+    (abca/cdk/src/constructs/dns-firewall.ts#L134-L150)
+  ────────────────────────────────────────
+  Limit: Observation mode is hard-coded on in both network layouts
+  Enforced at: agent.ts:572 (abca/cdk/src/stacks/agent.ts#L572), network.ts:63
+    (abca/cdk/src/stacks/network.ts#L63)
+
+  Part 2: ORCHESTRATOR.md compared with the code
+
+  ORCHESTRATOR.md claims: "Rate limiting: sliding window, 10 tasks/hour per
+    user", rejected at submit
+  Verdict: ❌ Not implemented
+  Proof: No matching code in cdk/src/handlers. The only per-user minute limits
+    are on get-pending.ts and nudge-task.ts.
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "System concurrency: total running + hydrating vs
+    system limit", plus a SystemConcurrency DynamoDB item
+  Verdict: ❌ Not implemented
+  Proof: A grep for SystemConcurrency, system_concurrency and SYSTEM_MAX
+    across cdk/src and agent/src returns nothing. admissionControl only
+    updates the per-user table.
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "AgentCore terminates sessions after 15 minutes of
+    inactivity"
+  Verdict: ⚠️ Different value
+  Proof: The code sets the idle timeout to 8h (agent.ts:862
+    (abca/cdk/src/stacks/agent.ts#L862))
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "Hydration timeout: 2 minutes"
+  Verdict: ⚠️ Not implemented as described
+  Proof: No overall hydration timer. Only a 30s per-call GitHub timeout and
+    the 60s Lambda timeout.
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "Dead-letter queue: tasks that exhaust retries go to
+    DLQ"
+  Verdict: ❌ Not found
+  Proof: No DLQ or onFailure on the orchestrator or task API constructs.
+    ARCHITECTURE.md itself says durable execution and an alarm replaced it.
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "Stuck-task scanner … either resumes or fails them"
+  Verdict: ⚠️ Only fails
+  Proof: reconcile-stranded-tasks.ts:19
+    (abca/cdk/src/handlers/reconcile-stranded-tasks.ts#L19) says "find and
+    fail stranded tasks"
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: "Max cost budget $0.01–$100; agent stops when budget
+    is reached"
+  Verdict: ⚠️ Partly
+  Proof: The range is enforced, but with no default, so a task without a
+    budget has no dollar cap
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Per-user concurrency 10, queued not failed
+  Verdict: ✅ Implemented
+  Proof: orchestrator.ts:191, deployed max 10
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Max turns 100 (range 1–500)
+  Verdict: ✅ Implemented
+  Proof: validation.ts:34, orchestrator.ts:855
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Max session 8h; poll window ≈ 8.5h
+  Verdict: ✅ Implemented
+  Proof: agent.ts:863, orchestrate-task.ts:78
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Heartbeat 45s, grace 120s, stale 240s
+  Verdict: ✅ Implemented
+  Proof: server.py:226, agent-heartbeat.ts:23-24
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Queue limit 24h
+  Verdict: ✅ Implemented
+  Proof: reconcile-admission-queue.ts:81
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Counter reconciliation every 15 min
+  Verdict: ✅ Implemented
+  Proof: concurrency-reconciler.ts:94
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Idempotency at admission
+  Verdict: ✅ Implemented, but in the API handler, not the orchestrator
+  Proof: create-task-core.ts:400-456
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Guardrail fail-closed
+  Verdict: ✅ When configured, but skipped silently if GUARDRAIL_ID is unset
+  Proof: create-task-core.ts:106-107, :521
+  ────────────────────────────────────────
+  ORCHESTRATOR.md claims: Step retries "2 retries, base 1s, max 10s"
+  Verdict: ❓ Not checked
+  Proof: Uses the durable SDK defaults; I didn't find these numbers in this
+    repo
+
+  Gaps the docs don't mention
+
+  1. The monthly budget can be overspent. Spend is only added when a task
+     finishes, and the check runs only at submit. Ten tasks submitted at once
+     all see the same old spend and all pass. A task queued for hours is never
+     re-checked.
+  2. A task with no budget has no dollar cap. Only the turn limit and the 8h
+     duration bound it.
+  3. Egress isn't actually restricted. The DNS firewall only logs (observation
+     mode is hard-coded), and the security group allows HTTPS to any address. A
+     prompt-injected agent can reach any HTTPS host; the attempt is only logged.
+  4. ECS has no heartbeat check. A hung container runs for about 8.5h before
+     TIMED_OUT.
+
+  Good spots to check yourself:
+  - Run the grep for SystemConcurrency and see it return nothing.
+  - agent.ts:572 (abca/cdk/src/stacks/agent.ts#L572): observationMode: true.
+  - agent.ts:862 (abca/cdk/src/stacks/agent.ts#L862): the 8h idle timeout,
+    against the doc's 15 minutes.
+  - orchestrator.ts:669 (abca/cdk/src/handlers/shared/orchestrator.ts#L669): no
+    default budget.
+
+❯ In agentic-platform at d94cc2f, trace a chat message "Summarise what we
+  discussed yesterday" through src/agentic_platform/agent/agentic_chat/. Which
+  file is the thin server, which is business logic, which is the agent? Where
+  does identity enter? Where is history read and written? What exactly is sent
+  to the model?
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The prompt file defines a SYSTEM_PROMPT, but the agent never passes one to
+  Agent(...). Checking whether anything imports it, then the middleware, gateway
+  client and memory usage:
+
+  Listed 1 directory, ran 4 shell commands (ctrl+o to expand)
+
+● The LiteLLM client imports get_auth_token but actually sends self.api_key, so
+  I'm now checking whether Strands' Agent keeps history across calls and what it
+  sends without a system prompt. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Strands isn't installed here. I'll check which install path the Dockerfile
+  uses, then download the 1.23.0 wheel into the scratchpad to read its source. I
+  won't run anything from it.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● One more check: the agent does from strands.models.litellm import OpenAIModel,
+  an unusual import path. I'll confirm it resolves in 1.23.0, and see what the
+  system prompt is when none is given.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The import resolves (litellm.py:24 re-exports OpenAIModel). For contrast, a
+  quick look at the memory gateway that should be holding history:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I traced "Summarise what we discussed yesterday" through agentic_chat at
+  d94cc2f. I read Strands 1.23.0 (the uv.lock version) from a wheel downloaded
+  to the scratchpad; I didn't run it. Paths below start at
+  agentic-platform/src/agentic_platform/.
+
+  The short version:
+  - The layering matches the guide: thin server, controller, agent.
+  - No history is read from or written to the memory gateway. Nothing in agent/
+    calls it.
+  - The only "history" is an in-memory list inside one shared agent object per
+    pod, which mixes every user's messages together.
+
+  The three layers
+
+  Role: Thin server
+  File: server.py
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py)
+  What it actually does: Sets up FastAPI and middleware (:21-24
+
+  (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py#L21-L24)).
+    /invoke forwards to the controller (:26-33
+
+  (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py#L26-L33)).
+    /stream wraps the controller's events as SSE (:36-68
+
+  (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py#L36-L68)).
+  ────────────────────────────────────────
+  Role: "Business logic"
+  File: controller/agentic_chat_controller.py
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/controller/agentic
+  _chat_controller.py)
+  What it actually does: Almost none. It creates one module-level agent (agent
+    = StrandsAgenticChatAgent(), :13
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/controller/agentic
+  _chat_controller.py#L13))
+    and forwards to it (:16-26
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/controller/agentic
+  _chat_controller.py#L16-L26)).
+    No session handling, no memory, no use of identity.
+  ────────────────────────────────────────
+  Role: Agent
+  File: agent/agentic_chat_agent.py
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py)
+  What it actually does: Builds a Strands Agent with an OpenAI-compatible
+    model pointed at LiteLLM and one tool, calculator (:24-46
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L24-L46)).
+    Passes on only the text of the message (:51-52
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L51-L52),
+    :68-71
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L68-L71)).
+
+  Step-by-step trace (POST /api/agentic-chat/stream)
+
+  1. Middleware, in execution order. Starlette runs the last-added middleware
+     first (configure_middleware.py:23-41 (agentic-platform/src/agentic_platform
+     /core/middleware/configure_middleware.py#L23-L41)):
+     - CORS
+     - PathTransformMiddleware strips the /api/agentic-chat prefix
+     - AuthMiddleware
+     - RequestContextMiddleware
+  2. Route: stream() → controller.create_stream() → agent.invoke_stream()
+     (server.py:45
+     (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py#L45),
+     controller:25 (agentic-platform/src/agentic_platform/agent/agentic_chat/con
+     troller/agentic_chat_controller.py#L25)).
+  3. The agent keeps request.message.get_text_content().text. session_id is only
+     used to label the outgoing events, never to look anything up (agent:67-68
+     (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_cha
+     t_agent.py#L67-L68)).
+  4. self.agent.stream_async(text) runs the Strands loop, which calls LiteLLM,
+     possibly calls the calculator, then streams the answer (:71
+     (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_cha
+     t_agent.py#L71)).
+  5. StrandsStreamingConverter turns Strands events into platform StreamEvents,
+     sent as SSE event: / data: lines (server.py:47-50 (agentic-platform/src/age
+     ntic_platform/agent/agentic_chat/server.py#L47-L50)).
+
+  Where identity enters
+
+  - AuthMiddleware reads Authorization: Bearer … (401 if it's missing or
+    malformed, auth_middleware.py:43-52 (agentic-platform/src/agentic_platform/c
+    ore/middleware/auth/auth_middleware.py#L43-L52)). It verifies the JWT
+    against the Cognito JWKS (token_verifier.py:25-34 (agentic-platform/src/agen
+    tic_platform/core/middleware/auth/token_verifier.py#L25-L34)) and stores the
+    result in request.state.auth and request.state.user
+    (auth_middleware.py:71-82 (agentic-platform/src/agentic_platform/core/middle
+    ware/auth/auth_middleware.py#L71-L82)).
+  - RequestContextMiddleware copies the auth context and the raw token into
+    context variables (request_context_middleware.py:38-50 (agentic-platform/src
+    /agentic_platform/core/middleware/request_context_middleware.py#L38-L50)).
+  - Exceptions to verification:
+    - ENVIRONMENT=agentcore: AuthMiddleware isn't added at all, because
+      AgentCore authenticates upstream (configure_middleware.py:29-30
+      (agentic-platform/src/agentic_platform/core/middleware/configure_middlewar
+      e.py#L29-L30)).
+    - ENVIRONMENT=local: a mock user is injected (auth_middleware.py:104-121
+      (agentic-platform/src/agentic_platform/core/middleware/auth/auth_middlewar
+      e.py#L104-L121)).
+  - After that, the identity is never used. Nothing in agentic_chat/ reads the
+    auth context, and it isn't forwarded to the model gateway (see below).
+
+  Where history is read and written
+
+  - Memory gateway: never. Grepping src/agentic_platform/agent/ for
+    MemoryGatewayClient or memory_gateway returns nothing; no agent at this
+    commit uses it.
+  - The gateway itself is built correctly:
+    - endpoints /get-session-context, /upsert-session-context and others
+      (service/memory_gateway/server.py:24-39 (agentic-platform/src/agentic_plat
+      form/service/memory_gateway/server.py#L24-L39))
+    - the client forwards the user's JWT (memory_gateway_client.py:24-29
+      (agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_g
+      ateway_client.py#L24-L29))
+    - the server scopes data to the caller's user_id (caller_identity.py:15-21
+      (agentic-platform/src/agentic_platform/service/memory_gateway/api/caller_i
+      dentity.py#L15-L21))
+    - but nobody calls it.
+  - What actually holds "history": Strands' Agent.messages, a plain Python list
+    on the agent object (strands/agent/agent.py:180).
+    - Every call appends the user turn and the assistant turn (_append_messages,
+      agent.py:858-861).
+    - The list is trimmed by SlidingWindowConversationManager to 40 messages
+      (agent.py:199, sliding_window_conversation_manager.py:26).
+    - The controller creates this agent once per process, so the same list is
+      shared by every user and every session on that pod. It lives only in
+      memory and is lost when the pod restarts.
+
+  What is sent to the model
+
+  An OpenAI-style streaming chat request goes to the LiteLLM proxy:
+
+  Part: URL
+  Value: {LITELLM_API_ENDPOINT}/v1
+  Source: litellm_gateway_client.py:17
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gatew
+  ay_client.py#L17),
+    :187-190
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gatew
+  ay_client.py#L187-L190)
+  ────────────────────────────────────────
+  Part: Auth
+  Value: Bearer {LITELLM_KEY}: one static key from the environment for the
+    whole agent, not the user's token. get_auth_token is imported but unused.
+  Source: litellm_gateway_client.py:18
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gatew
+  ay_client.py#L18),
+    :31
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gatew
+  ay_client.py#L31),
+    agent:28-41
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L28-L41)
+  ────────────────────────────────────────
+  Part: model
+  Value: anthropic.claude-sonnet-4-20250514-v1:0
+  Source: model_config.py:15
+    (agentic-platform/src/agentic_platform/core/models/model_config.py#L15)
+  ────────────────────────────────────────
+  Part: messages
+  Value: The pod's shared message list (up to 40 earlier messages, from any
+    user), then {"role":"user","content":"Summarise what we discussed
+    yesterday"}
+  Source: Strands agent.py:614, :668
+  ────────────────────────────────────────
+  Part: system prompt
+  Value: None. agentic_chat_prompt.py defines a long SYSTEM_PROMPT, but
+    nothing imports it and Agent(...) gets no system_prompt, so Strands sends
+    none.
+  Source: grep shows it's defined only at prompt:4
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/prompt/agentic_cha
+  t_prompt.py#L4)
+    and :59
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/prompt/agentic_cha
+  t_prompt.py#L59);
+    Strands agent.py:834-850
+  ────────────────────────────────────────
+  Part: tools
+  Value: The calculator tool spec
+  Source: agent:45
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L45)
+  ────────────────────────────────────────
+  Part: Other
+  Value: stream: true, usage reporting on, 30s timeout
+  Source: Strands models/openai.py:425-433; agent:39
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L39)
+
+  Not sent: session_id, the user's identity, any timestamps, or anything from
+  the memory gateway.
+
+  So what happens to "Summarise what we discussed yesterday"?
+
+  - New or restarted pod: the list is empty, so the model has nothing to
+    summarise. It will say so or invent something.
+  - Warm pod: it summarises whatever that pod's shared list holds. That may be
+    other users' conversations, which is a cross-user data leak. It also isn't
+    "yesterday": there are no timestamps and only 40 messages, and with several
+    replicas the answer depends on which pod the load balancer picked.
+  - Two requests to the same pod at the same moment: Strands' lock rejects the
+    second with ConcurrencyException("Agent is already processing a request…")
+    (agent.py:588-592).
+    - /stream returns that as an SSE error event.
+    - /invoke gives a raw 500, because @handle_exceptions is commented out at
+      server.py:28
+      (agentic-platform/src/agentic_platform/agent/agentic_chat/server.py#L28).
+
+  Caveats to mention in your answer
+
+  1. The deployed Strands version may differ. The Dockerfile installs from
+     requirements.txt (strands-agents>=0.1.6, unpinned; Dockerfile:15-17 (agenti
+     c-platform/src/agentic_platform/agent/agentic_chat/Dockerfile#L15-L17)),
+     not from uv.lock (1.23.0). The deployed version could be newer than the one
+     I read. History living on the agent object is long-standing Strands
+     behaviour, but the concurrency lock is version-specific.
+  2. Figure 2 vs. the code. The PDF's Figure 2 shows the agent using the memory
+     gateway; at this commit the code doesn't. The AGENTS.md "build a new agent"
+     template has the same module-level single agent, so the problem would
+     spread to any agent built from it.
+
+  Good spots to check yourself:
+  - agentic_chat_agent.py (agentic-platform/src/agentic_platform/agent/agentic_c
+    hat/agent/agentic_chat_agent.py) is only 87 lines. Confirm there's no memory
+    call and no system_prompt.
+  - controller:13 (agentic-platform/src/agentic_platform/agent/agentic_chat/cont
+    roller/agentic_chat_controller.py#L13): the shared agent object.
+  - litellm_gateway_client.py:31 (agentic-platform/src/agentic_platform/core/cli
+    ent/llm_gateway/litellm_gateway_client.py#L31): the static key.
+
+❯ Figure 2 in my assignment says the agent calls a memory gateway. Search the
+  whole repo: does agentic_chat or any agent actually call MemoryGatewayClient
+  at this commit? Also check how the agent object is created: per request or
+  shared? What does that mean for history across users?
+
+● I checked part of this in the last answer. This time I'll search the whole
+  repo, including labs, tests, deploy config, indirect names and raw HTTP calls,
+  and look at how every agent creates its object.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The MEMORY_GATEWAY_ENDPOINT variable is passed to the agentic-chat pod by the
+  Helm values, but no code reads it. Next I'll check the labs, the agents' other
+  memory mechanisms, and the git history. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Git history shows MemoryGatewayClient used to appear under agent/. Checking
+  which agent used it and when it was removed:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Older agents (diy_agent and pydanticai_agent) did call the memory gateway.
+  Both were deleted, and none of the current agents replaced those calls. Next,
+  how each current agent creates its object:
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● No agent calls MemoryGatewayClient at d94cc2f. Figure 2 describes the intended
+  design, not what this commit's code does. And agentic_chat creates one shared
+  agent per pod, so every user on that pod adds to and reads from the same
+  conversation.
+
+  1. Does any agent call the memory gateway?
+
+  I searched every file in the repo, not just agentic_chat/:
+
+  Search: MemoryGatewayClient anywhere
+  Result: Only in its own definition (memory_gateway_client.py:17
+    (agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_gat
+  eway_client.py#L17)),
+    the AGENTS.md guides (example snippets), a code_graph_mcp_server
+    comment/README, and a mock in tests/AGENTS.md. No agent code.
+  ────────────────────────────────────────
+  Search: .get_session_context( / .upsert_session_context( / .get_memories( /
+    .create_memory(
+  Result: Only the gateway's own integration tests, which call the server
+    controllers directly (tests/integ/gateways/memory_gateway/). No agent
+    calls them.
+  ────────────────────────────────────────
+  Search: Raw HTTP or the MEMORY_GATEWAY_ENDPOINT env var in agent/, tool/,
+    mcp_server/, labs/
+  Result: None. The variable is only read inside the unused client
+    (memory_gateway_client.py:14
+    (agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_gat
+  eway_client.py#L14)).
+  ────────────────────────────────────────
+  Search: Other ways of keeping history in the agents (LangGraph
+    checkpointers, Strands session managers, passing messages=)
+  Result: None. langgraph_chat hard-codes "chat_history": '' with # TODO:
+    Implement memory retrieval. (chat_controller.py:30-41
+    (agentic-platform/src/agentic_platform/agent/langgraph_chat/chat_controller.
+  py#L30-L41)).
+
+  Two more findings:
+  - The deployment expects memory. Helm passes MEMORY_GATEWAY_ENDPOINT to
+    agentic-chat, langgraph-chat, jira-agent and glue-athena
+    (agentic-chat-values.yaml:58 (agentic-platform/k8s/helm/values/applications/
+    agentic-chat-values.yaml#L58)). The variable is set in the pod, but no code
+    reads it.
+  - Git history shows memory used to be wired in, then dropped:
+    - diy_agent called the memory gateway from the initial commit 0fb2cd3
+      (Apr 2025). It was deleted in 75ba436 (Jul 2025), the same commit that
+      added agentic_chat.
+    - pydanticai_agent called memory_client.get_session_context(...) and
+      upsert_session_context(...). It was deleted in ad3a286 (Oct 2025).
+    - Neither replacement agent picked up the memory calls. So Figure 2 shows
+      how agents were originally meant to work, not how the agents at this
+      commit work.
+
+  The gateway itself is sound:
+  - The client forwards the user's JWT (memory_gateway_client.py:24-29
+    (agentic-platform/src/agentic_platform/core/client/memory_gateway/memory_gat
+    eway_client.py#L24-L29)).
+  - The server reads the caller's user_id from that token, not from the request
+    body (caller_identity.py:15-21 (agentic-platform/src/agentic_platform/servic
+    e/memory_gateway/api/caller_identity.py#L15-L21)).
+  - test_memory_gateway_pg_scoping.py tests that one user can't read another's
+    data.
+
+  The isolation exists; nothing uses it.
+
+  2. Is the agent object created per request or shared?
+
+  Agent: agentic_chat
+  How it's created: Shared. A module-level agent = StrandsAgenticChatAgent()
+    creates one Strands Agent in __init__, and every request reuses self.agent
+  Where: controller:13
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/controller/agentic
+  _chat_controller.py#L13),
+    agent:43-46
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L43-L46),
+    :52
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L52),
+    :71
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L71)
+  ────────────────────────────────────────
+  Agent: agentic_rag
+  How it's created: Shared, same pattern
+  Where: controller:13
+    (agentic-platform/src/agentic_platform/agent/agentic_rag/controller/agentic_
+  rag_controller.py#L13),
+    agent:41
+    (agentic-platform/src/agentic_platform/agent/agentic_rag/agent/agentic_rag_a
+  gent.py#L41),
+    :51
+    (agentic-platform/src/agentic_platform/agent/agentic_rag/agent/agentic_rag_a
+  gent.py#L51)
+  ────────────────────────────────────────
+  Agent: strands_glue_athena
+  How it's created: Shared. The docstring promises "session ID for
+    conversation continuity", but session_id is never used
+  Where: agent_controller.py:12
+    (agentic-platform/src/agentic_platform/agent/strands_glue_athena/agent_contr
+  oller.py#L12),
+    agent_service.py:56
+    (agentic-platform/src/agentic_platform/agent/strands_glue_athena/agent_servi
+  ce.py#L56),
+    :71-83
+    (agentic-platform/src/agentic_platform/agent/strands_glue_athena/agent_servi
+  ce.py#L71-L83)
+  ────────────────────────────────────────
+  Agent: jira_agent
+  How it's created: Per request. A new Agent(...) is built inside invoke and
+    invoke_stream
+  Where: jira_agent.py:56
+    (agentic-platform/src/agentic_platform/agent/jira_agent/jira_agent.py#L56),
+    :82
+    (agentic-platform/src/agentic_platform/agent/jira_agent/jira_agent.py#L82)
+  ────────────────────────────────────────
+  Agent: langgraph_chat
+  How it's created: Shared compiled graph, but it keeps no state and its
+    history is an empty string
+  Where: chat_controller.py:13
+    (agentic-platform/src/agentic_platform/agent/langgraph_chat/chat_controller.
+  py#L13),
+    :40
+    (agentic-platform/src/agentic_platform/agent/langgraph_chat/chat_controller.
+  py#L40)
+
+  The AGENTS.md "Building a New Agent" template has the same module-level
+  instance (# Module-level agent instance / agent = MyAgent(), AGENTS.md:310-311
+  (agentic-platform/AGENTS.md#L310-L311)), so new agents built from it will
+  share it too.
+
+  3. What this means for history across users
+
+  Strands keeps conversation history on the agent object: self.messages is a
+  plain list, every call appends to it, and the default sliding window keeps the
+  last 40 messages. I read this in the Strands 1.23.0 source (agent.py:180,
+  :858-861; sliding_window_conversation_manager.py:26). Because agentic_chat has
+  one agent per process:
+
+  1. Users' conversations get mixed together. User A's and User B's turns go
+     into the same list. When B asks "Summarise what we discussed yesterday",
+     the model receives A's recent messages and may summarise them back to B.
+     That is a cross-user data leak. The JWT is checked in middleware, but
+     nothing after that uses the identity to separate history.
+  2. session_id does nothing. It's only echoed back in the response, so two tabs
+     of the same user aren't separated either, and no user can resume a
+     specific conversation.
+  3. It isn't really memory. The history lives only in memory and only on that
+     pod. A restart or redeploy wipes it, and with several replicas each pod has
+     a different history depending on routing. Nothing has timestamps, so
+     "yesterday" can't be answered.
+  4. Requests to the same pod run one at a time. Strands' lock rejects a second
+     simultaneous call with ConcurrencyException, so a busy pod returns errors
+     instead of queuing.
+  5. Version caveat. The Dockerfile installs strands-agents>=0.1.6 unpinned,
+     while uv.lock pins 1.23.0. History living on the agent object is
+     long-standing Strands behaviour; the exact concurrency behaviour depends on
+     the version actually built.
+
+  The fix:
+  - Read the user and session from the auth context.
+  - Call MemoryGatewayClient.get_session_context(...).
+  - Build a new Agent(messages=history) for each request, the way jira_agent
+    already creates one per call.
+  - After the turn, write the new messages back with
+    upsert_session_context(...).
+
+  That gives you per-user isolation (enforced by the gateway), history that
+  survives restarts, and no shared lock.
+
+  Good spots to check yourself: git show 75ba436 --stat (the diy_agent
+  deletion), controller:13 (agentic-platform/src/agentic_platform/agent/agentic_
+  chat/controller/agentic_chat_controller.py#L13), and
+  agentic-chat-values.yaml:58
+  (agentic-platform/k8s/helm/values/applications/agentic-chat-values.yaml#L58)
+  (the env var nothing reads).
+
+❯ What IAM permissions does the agent's role have (check the terraform)? Why
+  call gateways instead of holding cloud credentials? Give me gains and costs,
+  grounded in this code, e.g. is the user's identity forwarded to the LLM
+  gateway?
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● The EKS agent role can only read the secrets listed in agent_secret_arns. I'm
+  checking which secret that is, then comparing the gateway roles and the
+  separate AgentCore runtime role. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+● The agent secret's comment says # LiteLLM master key, and it's built from
+  random_string.litellm_master_key_suffix. I'll check whether that's literally
+  the proxy's admin master key.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Confirmed: every agent's LITELLM_KEY is the LiteLLM proxy's master (admin)
+  key. Now how the key reaches the pod, and the AgentCore runtime role:
+
+  Searched for 1 pattern, ran 4 shell commands (ctrl+o to expand)
+
+● The EKS agent role has one permission, reading a single secret. But that
+  secret holds the LiteLLM admin key, and the AgentCore path gives agents direct
+  Bedrock access. So the gateway design is sound, but this commit undermines it
+  in two places. Paths below start at agentic-platform/.
+
+  1. What IAM permissions does the agent's role have?
+
+  EKS path (the agentic-chat pod)
+
+  infrastructure/modules/irsa/agent.tf
+  (agentic-platform/infrastructure/modules/irsa/agent.tf):
+
+  What: Who can assume the role
+  Detail: Any Kubernetes service account in namespace default whose name
+    matches *agent-sa (agentic-chat uses agentic-chat-agent-sa). All agents
+    share this one role.
+  Where: agent.tf:2-24
+    (agentic-platform/infrastructure/modules/irsa/agent.tf#L2-L24),
+    agentic-chat-values.yaml:42-45
+    (agentic-platform/k8s/helm/values/applications/agentic-chat-values.yaml#L42-
+  L45)
+  ────────────────────────────────────────
+  What: The only permission
+  Detail: secretsmanager:GetSecretValue on agent_secret_arns
+  Where: agent.tf:36-47
+    (agentic-platform/infrastructure/modules/irsa/agent.tf#L36-L47)
+  ────────────────────────────────────────
+  What: Which secret
+  Detail: Exactly one: module.litellm.agent_secret_arn
+  Where: stacks/platform-eks/main.tf:246
+    (agentic-platform/infrastructure/stacks/platform-eks/main.tf#L246)
+
+  There is no Bedrock, RDS, S3, DynamoDB or KMS permission. The agent can only
+  reach models, memory and retrieval through the gateways.
+
+  But look at what the secret contains:
+  - LITELLM_KEY = "sk-${random_string.litellm_master_key_suffix.result}"
+    (agent-secret.tf:17-19
+    (agentic-platform/infrastructure/modules/litellm/agent-secret.tf#L17-L19)).
+  - LITELLM_MASTER_KEY = "sk-${random_string.litellm_master_key_suffix.result}"
+    (litellm-secret.tf:30
+    (agentic-platform/infrastructure/modules/litellm/litellm-secret.tf#L30)),
+    which LiteLLM uses as master_key (litellm_config.yaml:59 (agentic-platform/s
+    rc/agentic_platform/service/litellm_gateway/litellm_config.yaml#L59)).
+
+  The two are the same string, so every agent holds the LiteLLM proxy's admin
+  key. The file's own comment says to "add a secret for each agent to throttle
+  them individually", but the sample uses one key for all agents
+  (agent-secret.tf:1-3
+  (agentic-platform/infrastructure/modules/litellm/agent-secret.tf#L1-L3)).
+
+  The gateways hold the real cloud permissions
+
+  Gateway: LiteLLM
+  Permissions: bedrock:InvokeModel (and streaming), rds-db:connect,
+    elasticache:Connect, secrets
+  Where: irsa/litellm.tf:11-15
+    (agentic-platform/infrastructure/modules/irsa/litellm.tf#L11-L15), :80-83
+    (agentic-platform/infrastructure/modules/irsa/litellm.tf#L80-L83),
+    :102-106
+    (agentic-platform/infrastructure/modules/irsa/litellm.tf#L102-L106)
+  ────────────────────────────────────────
+  Gateway: Memory gateway
+  Permissions: rds-db:connect, plus AWS-managed BedrockAgentCoreFullAccess and
+    CloudWatchLogsFullAccess. It can also read the agent secret (the master
+    key).
+  Where: memory_gateway.tf:16-24
+    (agentic-platform/infrastructure/modules/irsa/memory_gateway.tf#L16-L24),
+    :64 (agentic-platform/infrastructure/modules/irsa/memory_gateway.tf#L64),
+    :70 (agentic-platform/infrastructure/modules/irsa/memory_gateway.tf#L70)
+  ────────────────────────────────────────
+  Gateway: Retrieval gateway
+  Permissions: bedrock:Retrieve/RetrieveAndGenerate/InvokeModel. It can also
+    read the agent secret.
+  Where: retrieval_gateway.tf:11-27
+    (agentic-platform/infrastructure/modules/irsa/retrieval_gateway.tf#L11-L27),
+    :96
+    (agentic-platform/infrastructure/modules/irsa/retrieval_gateway.tf#L96)
+
+  AgentCore path: the principle doesn't hold here
+
+  The AgentCore runtime role (created by the module, since runtime_role_arn =
+  null at agentcore-runtime/main.tf:52
+  (agentic-platform/infrastructure/stacks/agentcore-runtime/main.tf#L52)) grants
+  the agent direct access:
+  - bedrock:InvokeModel and InvokeModelWithResponseStream on
+    arn:aws:bedrock:*::foundation-model/*
+  - Knowledge Base Retrieve/RetrieveAndGenerate
+
+  See modules/agentcore/main.tf:164-185
+  (agentic-platform/infrastructure/modules/agentcore/main.tf#L164-L185). An
+  AgentCore-deployed agent can bypass LiteLLM entirely.
+
+  2. Is the user's identity forwarded to the LLM gateway?
+
+  No.
+  - agentic_chat builds its model with api_key=litellm_info.api_key
+    (agentic_chat_agent.py:28-41 (agentic-platform/src/agentic_platform/agent/ag
+    entic_chat/agent/agentic_chat_agent.py#L28-L41)).
+  - That value is LITELLM_KEY from the environment (litellm_gateway_client.py:18
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gate
+    way_client.py#L18), :31 (agentic-platform/src/agentic_platform/core/client/l
+    lm_gateway/litellm_gateway_client.py#L31), :179-190
+    (agentic-platform/src/agentic_platform/core/client/llm_gateway/litellm_gatew
+    ay_client.py#L179-L190)).
+  - The client imports get_auth_token (:11 (agentic-platform/src/agentic_platfor
+    m/core/client/llm_gateway/litellm_gateway_client.py#L11)) but never uses it;
+    it sends Bearer {self.api_key} (:36-40 (agentic-platform/src/agentic_platfo
+    rm/core/client/llm_gateway/litellm_gateway_client.py#L36-L40)).
+  - No OpenAI user field or extra header is set anywhere in agentic_chat/ or
+    core/client/llm_gateway/ (I grepped for both).
+
+  Code that does forward the user's token exists in BedrockGatewayClient
+  (bedrock_gateway_client.py:69-71 (agentic-platform/src/agentic_platform/core/c
+  lient/llm_gateway/bedrock_gateway_client.py#L69-L71)), but it is commented out
+  (# br_client = BedrockGatewayClient(), llm_gateway_client.py:11 (agentic-plat
+  form/src/agentic_platform/core/client/llm_gateway/llm_gateway_client.py#L11)).
+
+  The two gateways are inconsistent:
+  - Memory gateway: identity is forwarded and enforced. The client sends the
+    user's JWT (memory_gateway_client.py:24-29 (agentic-platform/src/agentic_pla
+    tform/core/client/memory_gateway/memory_gateway_client.py#L24-L29)), and the
+    server scopes data by the caller's user_id (caller_identity.py:15-21
+    (agentic-platform/src/agentic_platform/service/memory_gateway/api/caller_ide
+    ntity.py#L15-L21)).
+  - LLM gateway: it only sees the agent's shared key.
+
+  3. Why gateways instead of cloud credentials? Gains and costs at this commit
+
+  Gains
+
+  Gain: Small blast radius for a compromised agent pod (EKS). No AWS
+    data-plane access: no Bedrock, no database, no S3.
+  Evidence in this code: agent.tf:36-47 grants only one GetSecretValue
+  ────────────────────────────────────────
+  Gain: Credentials live in one place. Bedrock, Postgres and Redis access
+    belong to the gateway roles, so there's one place to audit and rotate.
+  Evidence in this code: litellm.tf, memory_gateway.tf
+  ────────────────────────────────────────
+  Gain: Models are managed centrally. The model list is in
+    litellm_config.yaml; agents only name an alias (model_config.py:15
+    (agentic-platform/src/agentic_platform/core/models/model_config.py#L15)).
+    Swapping models, fallback and Redis-backed routing change without
+    redeploying agents.
+  Evidence in this code: litellm_config.yaml, router_settings
+  ────────────────────────────────────────
+  Gain: Per-user isolation can be enforced by the server, not left to each
+    agent.
+  Evidence in this code: Memory gateway: caller_identity.py plus the
+    test_memory_gateway_pg_scoping.py test
+  ────────────────────────────────────────
+  Gain: Works with any framework. One OpenAI-compatible endpoint serves
+    Strands, LangGraph and PydanticAI.
+  Evidence in this code: OpenAIModel(base_url=…/v1) in the agent
+  ────────────────────────────────────────
+  Gain: One place to track usage. All LLM traffic passes through LiteLLM,
+    which can log spend.
+  Evidence in this code: LiteLLM + Postgres (rds-db:connect)
+
+  Costs and gaps
+
+  Cost: The gateway can't see who the user is. One static key means no
+    per-user spend, rate limits, audit trail or quotas at the LLM layer. Spend
+    is grouped by key, and every agent uses the same key.
+  Evidence: litellm_gateway_client.py:31-40; no user field
+  ────────────────────────────────────────
+  Cost: IAM least privilege is undone by the application layer. IAM says "read
+    one secret", but that secret is the LiteLLM master key. Any agent, or a
+    prompt-injected tool running in it, can call LiteLLM admin APIs (create
+    keys, read everyone's spend, use the admin UI, which is on: ui: true). The
+    memory and retrieval gateways can read it too.
+  Evidence: agent-secret.tf:19 = litellm-secret.tf:30; memory_gateway.tf:16;
+    retrieval_gateway.tf:96
+  ────────────────────────────────────────
+  Cost: Cost control is possible but not configured. general_settings has only
+    ui and master_key: no budgets, no rpm/tpm limits.
+  Evidence: litellm_config.yaml:57-59
+    (agentic-platform/src/agentic_platform/service/litellm_gateway/litellm_confi
+  g.yaml#L57-L59)
+  ────────────────────────────────────────
+  Cost: An extra network hop, and a single point of failure. Every token goes
+    through LiteLLM, which depends on Redis. If LiteLLM is down, every agent
+    is down. The agent's 30s client timeout limits slow calls.
+  Evidence: agentic_chat_agent.py:39
+    (agentic-platform/src/agentic_platform/agent/agentic_chat/agent/agentic_chat
+  _agent.py#L39);
+    router_settings
+  ────────────────────────────────────────
+  Cost: Only common features get through. Agents talk OpenAI format, so
+    Bedrock-specific features (guardrails, prompt caching, Converse-only
+    options) depend on LiteLLM translating them.
+  Evidence: OpenAIModel over the proxy
+  ────────────────────────────────────────
+  Cost: The pattern isn't applied everywhere. AgentCore agents get direct
+    Bedrock access, and the memory gateway carries AWS-managed *FullAccess
+    policies. The gateways become the high-value targets.
+  Evidence: agentcore/main.tf:164-185; memory_gateway.tf:64, :70
+  ────────────────────────────────────────
+  Cost: No separation between agents. One shared role (*agent-sa) and one
+    shared key, so you can't throttle, revoke or attribute cost per agent.
+  Evidence: agent.tf:19, agent-secret.tf:1-3
+  ────────────────────────────────────────
+  Cost: Credentials travel over plain HTTP inside the cluster. Fine with a
+    service mesh or mTLS, a risk without.
+  Evidence: LITELLM_API_ENDPOINT:
+    "http://litellm.default.svc.cluster.local:80" (agentic-chat-values.yaml:56
+
+  (agentic-platform/k8s/helm/values/applications/agentic-chat-values.yaml#L56))
+
+  What I'd change
+
+  1. One LiteLLM virtual key per agent, each with its own budget and rpm limit.
+     Keep the master key only in the LiteLLM pod, and take it out of
+     agent_secret_arns and the gateway policies.
+  2. Forward the user's identity to the LLM gateway. Either validate the JWT
+     with LiteLLM custom auth, or at least send user=<sub> plus a signed header,
+     so spend and limits can be per user.
+  3. Remove direct Bedrock access from the AgentCore runtime role, and route
+     AgentCore agents through the gateway too.
+  4. Replace the managed *FullAccess policies on the memory gateway with scoped
+     ones.
+
+  Good spots to check yourself:
+  - Compare agent-secret.tf:19
+    (agentic-platform/infrastructure/modules/litellm/agent-secret.tf#L19) with
+    litellm-secret.tf:30
+    (agentic-platform/infrastructure/modules/litellm/litellm-secret.tf#L30): the
+    same master key.
+  - agent.tf:36-47
+    (agentic-platform/infrastructure/modules/irsa/agent.tf#L36-L47): the only
+    permission.
+  - litellm_gateway_client.py:31-40 (agentic-platform/src/agentic_platform/core/
+    client/llm_gateway/litellm_gateway_client.py#L31-L40): the static key;
+    get_auth_token is unused.
+
+❯ If one company runs both systems, what should be shared and what kept
+  separate? Give a box diagram in text, what the ABCA coding agent would gain
+  from the LLM/memory gateways and what would be hard (check how ABCA calls
+  Bedrock today), and the two biggest risks of sharing.
+
+● First I'll check how ABCA's agent reaches Bedrock today, since that decides
+  what a gateway would change.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● I have what I need. In short: ABCA's agent uses Claude Code in Bedrock mode,
+  signing each call with per-task STS credentials tagged {user_id, repo,
+  task_id}. That is stronger per-task attribution than the platform's LLM
+  gateway offers today.
+
+  How ABCA calls Bedrock today
+
+  - Claude Code in Bedrock mode. CLAUDE_CODE_USE_BEDROCK=1, with AWS_REGION and
+    ANTHROPIC_MODEL set (runner.py:176-189
+    (abca/agent/src/runner.py#L176-L189)). The Claude Code subprocess makes
+    every InvokeModel call itself.
+  - Credentials:
+    - Claude Code's awsCredentialExport runs bedrock_creds_helper.py
+      (abca/agent/src/bedrock_creds_helper.py).
+    - The helper assumes the per-task SessionRole with STS session tags
+      {user_id, repo, task_id}, so Bedrock spend can be attributed per user and
+      repo in Cost Explorer (runner.py:116-150
+      (abca/agent/src/runner.py#L116-L150)).
+    - The same role's tags also scope DynamoDB and S3 per task and per user
+      (agent-session-role.ts:43-95
+      (abca/cdk/src/constructs/agent-session-role.ts#L43-L95)).
+  - IAM: the compute roles have bedrock:InvokeModel* directly
+    (agent.ts:1005-1006 (abca/cdk/src/stacks/agent.ts#L1005-L1006);
+    ecs-agent-cluster.ts:699
+    (abca/cdk/src/constructs/ecs-agent-cluster.ts#L699);
+    lambda-microvm-compute.ts:784
+    (abca/cdk/src/constructs/lambda-microvm-compute.ts#L784)).
+  - Cost: known only at the end, from the SDK's total_cost_usd (runner.py:733
+    (abca/agent/src/runner.py#L733)). The monthly budget is updated only when
+    the task reaches a terminal status.
+  - Memory: AgentCore Memory, keyed by repo (actorId = owner/repo, so shared
+    across users of that repo), or by user:{id} for repo-less tasks
+    (memory.py:56-101 (abca/agent/src/memory.py#L56-L101)).
+  - Tools: already go through an AgentCore Gateway using SigV4 (gateway_tools.py
+    (abca/agent/src/gateway_tools.py)).
+
+  Box diagram
+
+                      ┌──────────────────────── SHARED PLATFORM LAYER
+  ────────────────────────┐
+                      │
+                │
+    Users ──JWT──▶    │  ┌──────────────┐  ┌──────────────────────┐
+  ┌──────────────────────┐  │
+    (CLI, chat UI,    │  │ Identity      │  │ LLM gateway (LiteLLM) │  │ Budgets
+  & metering   │  │
+     webhooks)        │  │ one IdP/      │  │ per-workload virtual  │  │ one
+  ledger:          │  │
+                      │  │ Cognito pool, │  │ keys, user+task tags, │  │
+  user/team/workload,  │  │
+                      │  │ team = group  │  │ per-key rpm/tpm/$     │  │ live
+  spend           │  │
+                      │  └──────────────┘  └──────────▲───────────┘
+  └──────────────────────┘  │
+                      │  ┌──────────────┐  ┌──────────┴───────────┐
+  ┌──────────────────────┐  │
+                      │  │ Guardrails    │  │ Memory service        │  │
+  Observability        │  │
+                      │  │ (input screen,│  │ SEPARATE namespaces:  │  │ OTel
+  traces, one     │  │
+                      │  │ fail-closed)  │  │ chat: user/session    │  │ trace
+  id across      │  │
+                      │  └──────────────┘  │ code: repo (read-only │  │ both,
+  dashboards     │  │
+                      │                    │ to chat, never write)  │
+  └──────────────────────┘  │
+                      │                    └───────────────────────┘
+                 │
+                      │  ┌───────────────────────────────────────────┐
+                 │
+                      │  │ MCP tool registry (read-only tools shared; │
+                  │
+                      │  │ write tools allow-listed per workload)     │
+                  │
+                      │  └───────────────────────────────────────────┘
+                 │
+
+  └────────────▲────────────────────────────────────────────▲──────────────┘
+                                   │ task-scoped token
+  │ user JWT
+          ┌────────────────────────┴───────────────┐
+  ┌───────────────────┴────────────────┐
+          │  ABCA — KEEP SEPARATE                   │        │  AGENT PLATFORM —
+  KEEP SEPARATE     │
+          │  • Task API + durable orchestrator      │        │  • Chat agent
+  servers (EKS pods)    │
+          │  • Tasks/Events/Concurrency tables      │        │  • Per-request
+  agent + session      │
+          │  • Sandboxes (AgentCore/ECS/MicroVM)    │        │  • Low-latency,
+  seconds-long calls  │
+          │    run UNTRUSTED repo code              │        │  • Conversation
+  data (PII)          │
+          │  • GitHub App / tokens, push rights     │        │
+                    │
+          │  • Cedar tool policy, DNS egress fw     │        │
+                    │
+          │  • Own VPC                              │        │  • Own
+  VPC/cluster                  │
+          └─────────────────────────────────────────┘
+  └─────────────────────────────────────┘
+
+  Share
+
+  ┌────────────────────────┬────────────────────────────────────────────────┐
+  │          What          │                      Why                       │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │                        │ Both already use Cognito JWTs, and both treat  │
+  │ Identity provider      │ Cognito groups as teams (ABCA in               │
+  │                        │ extractUserGroups). One pool means one user ID │
+  │                        │  in both systems.                              │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │ LLM gateway (with      │ One model catalog, one place for fallback and  │
+  │ per-workload keys, not │ rate limits, and live spend tracking           │
+  │  one master key)       │                                                │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │                        │ ABCA already has user and team monthly         │
+  │ Budget ledger          │ budgets; the platform has none. One ledger     │
+  │                        │ stops a user from spending a full budget in    │
+  │                        │ each system.                                   │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │ Guardrails             │ ABCA's fail-closed screening is better than    │
+  │                        │ the platform's. Share it.                      │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │ Observability          │ One trace ID from a chat request through to    │
+  │                        │ any coding task it triggers                    │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │ Memory service (the    │ One service, one tested scoping mechanism (the │
+  │ store, not the         │  platform's caller_identity.py)                │
+  │ namespaces)            │                                                │
+  ├────────────────────────┼────────────────────────────────────────────────┤
+  │ Read-only MCP tools    │ Build each tool once and reuse it              │
+  └────────────────────────┴────────────────────────────────────────────────┘
+
+  Keep separate
+
+  ┌───────────────────────┬─────────────────────────────────────────────────┐
+  │         What          │                       Why                       │
+  ├───────────────────────┼─────────────────────────────────────────────────┤
+  │ Sandboxes and their   │ ABCA runs untrusted code from repos. It must    │
+  │ network               │ not sit in the same cluster or VPC as the chat  │
+  │                       │ pods.                                           │
+  ├───────────────────────┼─────────────────────────────────────────────────┤
+  │ The orchestrator and  │ Durable workflows that run for hours, with      │
+  │ task state            │ queuing and reconcilers. Chat doesn't need any  │
+  │                       │ of it.                                          │
+  ├───────────────────────┼─────────────────────────────────────────────────┤
+  │ GitHub credentials    │ Push rights belong only to the coding plane     │
+  │ and Cedar policy      │                                                 │
+  ├───────────────────────┼─────────────────────────────────────────────────┤
+  │ Memory namespaces and │ ABCA memory is keyed by repo and written from   │
+  │  write paths          │ untrusted code. Chat memory is per-user         │
+  │                       │ personal data.                                  │
+  ├───────────────────────┼─────────────────────────────────────────────────┤
+  │ Gateway keys per      │ So you can throttle, revoke or attribute either │
+  │ workload              │  system separately                              │
+  └───────────────────────┴─────────────────────────────────────────────────┘
+
+  What the ABCA coding agent would gain
+
+  1. Cost control during the task, not after. Today the cost is known only at
+     the end (runner.py:733), and the monthly budget is updated only at terminal
+     status. That is why ten tasks submitted at once can overspend. A gateway
+     with per-key and per-user budgets could stop a task when its money runs
+     out, and could reserve budget at admission.
+  2. One model catalog and fallback. ABCA hard-codes model IDs per workflow, and
+     the CLI has to pin its own model table (CLAUDE_CODE_MODEL_CATALOG=off,
+     runner.py:182 (abca/agent/src/runner.py#L182)). A gateway could re-route on
+     throttling or outage without rebuilding the image.
+  3. No Bedrock access in the sandbox. Today a prompt-injected agent with the
+     session role can call any allowed model directly. Behind a gateway, the
+     sandbox holds only a scoped, revocable key with a spending cap.
+  4. One limiter for both systems. Account-wide Bedrock throughput would be
+     managed in one place instead of the two systems competing invisibly.
+  5. Read-only access to chat context, such as the conversation that produced a
+     "file a fix for this" request, through a memory API that is already scoped.
+
+  What would be hard
+
+  1. The Claude Code client. ABCA doesn't use an OpenAI-style client; it runs
+     Claude Code in Bedrock mode with SigV4 signing. Moving it to a gateway
+     means pointing it at an Anthropic-compatible endpoint on the gateway with a
+     static or rotated token. The gateway would then have to pass through
+     everything Claude Code relies on: streaming tool use, prompt caching,
+     extended thinking, long contexts. I haven't checked whether the LiteLLM
+     version deployed here supports all of that. Treat it as a risk to test
+     first.
+  2. Per-task attribution could get worse. STS session tags give ABCA user, repo
+     and task attribution in AWS billing today. The platform's gateway
+     currently sees only one shared master key. The gateway would need per-task
+     keys or signed task headers, or ABCA would lose attribution it already has.
+  3. Workload identity. A sandbox isn't a logged-in user, and a Cognito token
+     lasts about 1 hour while a task can run 8. It needs a task-scoped token
+     that lasts the whole task, can be revoked on cancel, and is bound to
+     task_id, similar to what the SessionRole provides now.
+  4. Network path. The sandbox runs in ABCA's VPC behind the DNS firewall
+     (allowlist mode if it is ever enforced). The gateway is an in-cluster
+     service on plain HTTP (http://litellm.default.svc.cluster.local:80).
+     Joining them needs cross-VPC connectivity (PrivateLink or a private load
+     balancer), TLS, and an allowlist entry.
+  5. Load profile. One coding task can run for hours with large contexts and
+     long streams. Any gateway latency or timeout is multiplied across hundreds
+     of turns; for comparison, the chat agent's client uses a 30s timeout.
+  6. Different memory models. ABCA memory is per repo and intentionally shared
+     across users; platform memory is per user and session. Merging needs a
+     namespace scheme and access rules, not just a shared endpoint.
+
+  The two biggest risks of sharing
+
+  1. Untrusted coding agents get near shared credentials and data (the trust
+  boundary collapses).
+  ABCA agents read untrusted repo content, so prompt injection is expected.
+  Today ABCA's egress isn't enforced: the DNS firewall only logs and the
+  security group allows HTTPS to any host. If the shared gateway credential is
+  the LiteLLM master key, as it is on the platform today (agent-secret.tf:19 =
+  litellm-secret.tf:30), one malicious repo could steal it. That key gives admin
+  control over the chat platform's model access, keys and spend data.
+
+  The same applies to memory. A coding agent that can write to a store chat
+  agents read can plant a prompt injection that later reaches chat users.
+
+  Mitigation:
+  - Per-workload, per-task scoped keys that can't call admin APIs
+  - Coding agents can only read chat memory, never write it
+  - Turn on ABCA's DNS firewall BLOCK mode
+  - Keep sandboxes out of the chat cluster
+
+  2. A shared gateway becomes one point of failure and a noisy neighbour.
+  Coding tasks are long and heavy on tokens; chat is short and sensitive to
+  latency. On one gateway and one Bedrock quota:
+  - a burst of coding tasks can slow chat to a crawl
+  - one gateway outage (or a Redis failure behind it) stops both systems at once
+
+  ABCA currently fails safely on its own: the orchestrator keeps going, and the
+  stranded-task reconciler fails tasks after 20 minutes. Once it shares a
+  gateway, it inherits the chat side's failures and the chat side inherits its
+  load.
+
+  Mitigation:
+  - Separate gateway pools, or at least separate rpm/tpm and concurrency quotas
+    per workload, with chat given priority
+  - Circuit breakers
+  - Optionally let ABCA fall back to direct Bedrock access with the session role
+    during a gateway outage
+
+  Good spots to check yourself:
+  - runner.py:176-189 (abca/agent/src/runner.py#L176-L189): Bedrock mode.
+  - The docstring of bedrock_creds_helper.py
+    (abca/agent/src/bedrock_creds_helper.py): STS session tags.
+  - memory.py:56-101 (abca/agent/src/memory.py#L56-L101): repo-keyed memory,
+    compared with the platform's per-user memory.
+
+❯ Explain U1 and U2 to me in plain language, like I have to defend them on a
+  call without notes. Then list 6 questions an interviewer would likely ask and
+  short answers.
+
+● Here's what to say if you have no notes, followed by the questions you're most
+  likely to get. I've kept the file names to the few worth memorising.
+
+  ---
+
+  U1: How a coding task becomes a pull request (ABCA)
+
+  The one-sentence version
+
+  "A request goes through cheap checks first. Then a manager process books a
+  slot and starts an isolated machine. The AI agent works there and opens the
+  PR, and the manager waits without costing anything and cleans up afterwards."
+
+  The story, step by step
+
+  1. The developer types the command.
+  bgagent submit --repo X --task "fix the typo". The CLI checks the flags, adds
+  the user's login token, and sends POST /tasks.
+  Remember: the CLI explicitly asks for the "coding" workflow. Without it, the
+  server would default to a workflow that produces a document instead of a PR.
+
+  2. The front door blocks junk before anything expensive happens.
+  API Gateway applies rate limits and a firewall, and checks the login token
+  against Cognito.
+
+  3. The API Lambda runs cheap checks in a deliberate order
+  (create-task-core.ts):
+  - Is the input valid?
+  - Is the repo onboarded? One database read.
+  - Idempotency: if you submit twice with the same key, you get the same task
+    back. This runs before the budget check, so a retry still works after your
+    budget runs out.
+  - Monthly budget: if you're over, you're rejected.
+  - Guardrail screen of the task text. This runs last because it's the only
+    check that costs money. If the screening service is down, the request is
+    rejected (fail-closed).
+
+  If everything passes, the task is saved as SUBMITTED and the orchestrator is
+  started asynchronously.
+
+  4. The orchestrator is the manager (orchestrate-task.ts). It's a "durable"
+  Lambda: it saves a checkpoint after every step, so if it crashes it resumes
+  from that step. Its steps:
+  - Admission: books one of your 10 slots. If they're all taken, the task waits
+    in a queue instead of failing.
+  - Pre-flight: can we reach GitHub, and can the token push to this repo? Bad
+    tasks fail here, before compute is spent.
+  - Hydrate: gather the issue, memory from past tasks, and the prompt.
+  - Start session: launch an isolated machine (AgentCore, ECS or MicroVM). The
+    status becomes RUNNING.
+  - Wait: check the database every 30 seconds, sleeping in between at no cost.
+  - Finalize: record the result and give the slot back.
+
+  5. The agent does the work (pipeline.py): clone, create a branch, run Claude,
+  commit anything it forgot, build and lint, open the PR, save memory, and write
+  COMPLETED or FAILED.
+
+  State and crashes
+
+  - Where state lives: one DynamoDB table is the source of truth. Every status
+    change is conditional ("only move to X if it's still Y"), so a late
+    "completed" can't overwrite a cancel.
+  - The agent dies: it writes an "I'm alive" timestamp every 45 seconds. If that
+    goes quiet for about 4 minutes, the task is marked FAILED and the slot is
+    freed. Work isn't resumed; only code already pushed survives. Exception: ECS
+    has no heartbeat check, so a hung ECS container runs about 8.5 hours before
+    timing out.
+  - The orchestrator dies: it resumes from its last checkpoint.
+  - A task gets stuck: sweeper jobs fail tasks stuck before RUNNING after 20
+    minutes, approval waits after 2 hours, and queued tasks after 24 hours.
+    Another job fixes the slot counters every 15 minutes.
+
+  The findings that make you stand out
+
+  1. Two documented limits don't exist: a system-wide task cap and "10 tasks per
+     hour". I searched the code and neither is there.
+  2. The network firewall only logs. Observation mode is hard-coded on, and the
+     security group allows HTTPS to anywhere, so egress isn't actually
+     restricted.
+  3. The budget can be overspent. Spend is counted only when a task finishes and
+     checked only at submit, so tasks submitted at the same time all pass. A
+     task with no budget set has no dollar cap at all.
+  4. "Done" is the agent's word, not checked. The docs say the orchestrator
+     checks GitHub for a PR at the end. It doesn't; it accepts whatever the
+     agent writes. An agent that dies right after opening a PR is still recorded
+     FAILED.
+
+  ---
+
+  U2: How a chat message gets an answer (Agentic Platform)
+
+  The one-sentence version
+
+  "The design is right: thin server, controller, agent, with every call going
+  through gateways. But the chat agent never uses the memory gateway, and one
+  shared agent object holds a single conversation for every user. So 'summarise
+  yesterday' can't work, and it can leak other people's chats."
+
+  The three layers
+
+  - server.py, the thin server: receives HTTP and streams the answer back.
+    Nothing else.
+  - The controller, "business logic": in practice it just creates one agent at
+    startup and forwards to it.
+  - The agent: a Strands agent that talks to the LiteLLM gateway, with one
+    calculator tool.
+
+  Identity
+
+  Middleware checks the JWT against Cognito and stores who you are. After that,
+  nothing uses it. Not the agent, not the LLM call.
+
+  History
+
+  - It never touches the memory gateway. I searched the whole repo. Git history
+    shows two older agents did call it, but they were deleted and the
+    replacements never added it back. Helm even sets the memory gateway URL in
+    the pod, and no code reads it.
+  - The only "history" is a list inside that one shared agent object. Every user
+    on that pod adds to it. It's lost on restart and differs between pods.
+
+  What actually goes to the model
+
+  - The model name
+  - The pod's shared message list (up to 40 messages, from anyone) plus your new
+    message
+  - The calculator tool definition
+  - No system prompt. One is written in the prompt file, but it's never passed
+    in.
+  - No user ID and no session ID
+  - Authentication is one static key shared by all agents
+
+  Why gateways instead of cloud credentials
+
+  - The idea: the agent's AWS role can only read one secret. No direct Bedrock
+    or database access. Models, memory and spend are controlled centrally.
+  - The catch:
+    - That one secret is the LiteLLM master (admin) key, so a compromised agent
+      gets admin over the gateway.
+    - The user's identity isn't passed to the LLM gateway, so there are no
+      per-user limits or costs.
+    - No budgets are configured in LiteLLM.
+    - On AgentCore, the agent role has direct Bedrock access anyway.
+
+  ---
+
+  6 likely questions with short answers
+
+  1. "Why does the orchestrator run separately from the agent?"
+  The orchestrator does cheap, predictable bookkeeping; the agent does
+  expensive, unpredictable AI work. If the agent crashes, the orchestrator still
+  takes the task to a final state and frees the slot. And the agent can't skip
+  platform rules like concurrency limits or cancellation, because it doesn't own
+  them.
+
+  2. "What's checked before you spend money, and why in that order?"
+  From cheapest to most expensive: input validation, repo onboarded (one read),
+  idempotency, monthly budget, then the guardrail (the only paid call). After
+  that, pre-flight runs inside the orchestrator before any machine starts.
+  Idempotency comes before budget so a legitimate retry still returns your task
+  after the budget is used up. Budget comes before the guardrail so a blocked
+  user never costs a Bedrock call.
+
+  3. "The agent dies halfway through. What happens?"
+  On AgentCore or MicroVM, the heartbeat goes stale, and after about 4 minutes
+  the task becomes FAILED and the slot is released. Nothing is resumed; pushed
+  commits stay on GitHub. On ECS there's no heartbeat check, so a hung container
+  waits about 8.5 hours, and I'd flag that. Finalize doesn't look at GitHub
+  either, so a PR that was already opened doesn't save the task.
+
+  4. "Where did the AI or the docs get it wrong, and how did you check?"
+  Three examples:
+  - ORCHESTRATOR.md lists a system-wide concurrency cap and a 10/hour rate
+    limit. I grepped for them and found nothing; only the per-user counter
+    exists.
+  - The docs say finalize checks GitHub. finalizeTask has no GitHub call.
+  - Figure 2 shows the chat agent using memory. A repo-wide grep shows no agent
+    calls MemoryGatewayClient.
+
+  The habit I'd describe: trust the code over the docs, and confirm with a
+  search.
+
+  5. "How would you fix the chat agent's memory?"
+  On each request:
+  1. Read the user from the auth context and the session ID.
+  2. Load history with get_session_context.
+  3. Build a new agent per request, seeded with that history (jira_agent already
+     creates one per call).
+  4. After the answer, save the new turns with upsert_session_context.
+
+  The gateway already scopes data by the logged-in user, so isolation comes for
+  free, history survives restarts, and the concurrency lock stops being a
+  problem.
+
+  6. "What breaks at 100× load?"
+  - ABCA: the budget overspend gets worse with more tasks at once, so I'd
+    reserve budget at admission. There's no system-wide cap protecting the
+    Bedrock quota, so I'd add a global limiter. Polling is cheap (the docs
+    estimate about 17 TPS at 500 tasks), so the real limits are the session
+    quota and Bedrock throughput.
+  - Chat: the shared agent object rejects simultaneous requests on a pod, so it
+    fails long before 100×. Per-request agents fix that. Then the single LiteLLM
+    gateway, with no per-key limits and one master key, becomes the bottleneck,
+    so I'd add per-agent keys with rpm limits and scale out the gateway.
+
+  ---
+
+  Before the call, open these files once yourself so "I checked this" is true:
+  1. create-task-core.ts lines 400–545 (idempotency, budget, guardrail)
+  2. orchestrator.ts around 1163 (finalize, no GitHub check)
+  3. agent.ts:572 (observationMode: true)
+  4. agentic_chat_controller.py:13 (the shared agent)
+  5. agent-secret.tf:19 next to litellm-secret.tf:30 (the master key)
+
+❯ Write update1.md: U1, U2, U3, short and specific with real file:line
+  references, a limits table, and a "doc vs code" section. Leave "What I
+  verified myself" as a heading only. I'll write it.
+
+● Write(~/takehome/new/update1.md)
+  ⎿  Wrote 234 lines to ~/takehome/new/update1.md
+      1 # Update 1: Understand (U1, U2, U3)
+      2
+      3 Code read:
+      4 - **ABCA:** `main` at `681770d5` (4 Dec 2026). It wasn't pinned,
+        so this is the commit I read.
+      5 - **Agentic platform:** pinned `d94cc2f`.
+      6
+      7 Paths are relative to each repo root. Line numbers refer to these
+         commits. Where the docs and the code disagree, I go with the cod
+        e (see "Doc vs code").
+     … +227 lines (ctrl+o to expand)
+
+● Written for: the Physarum reviewers, who are engineers familiar with both
+  repos.
+
+  I wrote the file to update1.md in /home/ubuntu/takehome/new. The older
+  /home/ubuntu/takehome/update1.md is unchanged.
+
+  It covers:
+  - U1: a 13-row table of the checks run before compute is spent, the
+    orchestrator steps, the agent stages, where state lives, and the three
+    failure cases.
+  - U2: the three layers, where identity enters, where history is (not) stored,
+    exactly what is sent to the model, and a gains-vs-costs table for gateways.
+  - U3: the box diagram, what to share and keep separate, how ABCA calls Bedrock
+    today, what it would gain, what would be hard, and the two biggest risks.
+  - A limits table with file:line for rate, budget, per-task, concurrency,
+    duration, tool-policy and network limits.
+  - Doc vs code: 11 mismatches, each with evidence, plus 3 gaps the docs don't
+    mention.
+  - "What I verified myself" is a heading only, as you asked.
+
+  Before you send it:
+  1. Write the "What I verified myself" section from what you actually opened.
+     The five quickest checks are in my previous message.
+  2. One claim is my inference, not tested: in U1 (b), I say a crash between the
+     admission increment and its checkpoint causes a double increment. That's
+     my reading of how durable steps replay, not something I ran. Reword it if
+     you'd rather not defend it.
+  3. Export this chat with /export to attach as your unedited AI chat.
+
+  I can turn it into a PDF if you want one.
+
+❯ What I verified myself
+
+● I can't write this section for you as if you'd done the checks. The reviewers
+  will ask about it on the call, so it needs to describe what you opened. What I
+  can do is make it quick: below are five checks you can run in about 10
+  minutes, then a template to fill in.
+
+  Five checks (run from /home/ubuntu/takehome/new)
+
+  1. There's no system-wide concurrency cap and no "10 tasks/hour" limit
+  grep -rniE "SystemConcurrency|system_concurrency|SYSTEM_MAX" abca/cdk/src
+  abca/agent/src
+  grep -rniE "tasks.?per.?hour|sliding.?window" abca/cdk/src/handlers
+  Expect no output from the first command, and nothing related to submitting
+  tasks from the second. Then open abca/cdk/src/handlers/shared/orchestrator.ts
+  around line 191: admissionControl only updates the per-user table.
+
+  2. Finalize trusts the agent and never checks GitHub
+  Open abca/cdk/src/handlers/shared/orchestrator.ts around lines 1163–1226. When
+  the task is already terminal, it only sets the TTL, writes memory and the
+  event, and decrements the counter. There's no GitHub call.
+
+  3. The DNS firewall only logs
+  Open abca/cdk/src/stacks/agent.ts:572 (observationMode: true) and
+  abca/cdk/src/constructs/dns-firewall.ts:134 (ALERT, not BLOCK).
+
+  4. The chat agent is shared and never uses memory
+  grep -rn "MemoryGatewayClient" agentic-platform/src/agentic_platform/agent
+  Expect no output. Then open
+  agentic_chat/controller/agentic_chat_controller.py:13 (one agent at module
+  level) and read agentic_chat/agent/agentic_chat_agent.py. It's 87 lines, has
+  no memory calls and no system_prompt.
+
+  5. The agent's key is the LiteLLM master key
+  grep -n "litellm_master_key_suffix"
+  agentic-platform/infrastructure/modules/litellm/*.tf
+  Lines agent-secret.tf:19 and litellm-secret.tf:30 build the same string.
+
+  Template to fill in
+
+  ## What I verified myself
+
+  I used Claude Code to trace the code and draft these answers (chat attached).
+  I then checked
+  the following myself:
+
+  - **No system-wide concurrency cap and no 10/hour rate limit.** I ran `grep
+  ...` and got no
+    results. `admissionControl` in `orchestrator.ts:191` only increments the
+  per-user counter.
+    ORCHESTRATOR.md describes both limits.
+  - **Finalize doesn't check GitHub.** I read `finalizeTask`
+  (`orchestrator.ts:1163-1226`):
+    it accepts whatever terminal status the agent wrote. The doc's "GitHub
+  fallback" isn't there.
+  - **The DNS firewall only logs.** `agent.ts:572` hard-codes `observationMode:
+  true`, which
+    becomes `ALERT` in `dns-firewall.ts:134`.
+  - **The chat agent shares one history and has no memory.** grep for
+  `MemoryGatewayClient` in
+    `agent/` returns nothing; the controller creates one agent at line 13.
+  - **The agent key is the LiteLLM master key.** `agent-secret.tf:19` and
+  `litellm-secret.tf:30`
+    use the same random suffix.
+
+  Where the AI was wrong or I corrected it:
+  - <e.g. its first draft repeated ORCHESTRATOR.md's limits until I asked it to
+  grep the code>
+  - <anything you disagreed with or changed>
+
+  Not verified (inference only):
+  - The double increment on replay in U1 (b) is a reading of durable-step
+  semantics; I didn't
+    run it.
+  - Strands behaviour comes from reading the 1.23.0 source, not from running the
+  agent.
+
+  Only keep the bullets you actually checked, and fill in the "where the AI was
+  wrong" part honestly. That's the part the reviewers said they most want to
+  see. For example, earlier in this chat it took a direct instruction ("don't
+  trust the docs") to get the doc claims checked against the code. That counts
+  as an honest example.
+
+  When you've written it, paste it here and I'll add it to update1.md, or edit
+  the file yourself.
